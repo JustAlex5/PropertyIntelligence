@@ -1,0 +1,34 @@
+{
+  "retrievedAt": "2026-09-19T09:15:15.846618+00:00",
+  "highestStage": "CadastralValidatedPlusXplanCollected",
+  "ingestPath": "POST /api/v1/property-cases/{id}/evidence fixtureId only",
+  "ingestResult": "FixtureNotFound",
+  "parser": "MockTabuParser",
+  "parserResult": "ParseFailed on real PDF bytes",
+  "analysis": "NoEvidence",
+  "report": "CaseNotAnalyzed",
+  "pdf": "not generated",
+  "soi": {
+    "status": "Validated",
+    "naturalKey": "38103/20",
+    "parcelSpatialEntityId": "91c6775a-6cd2-4cf0-9302-e630d58012f7"
+  },
+  "xplan": {
+    "parcelSpatialEntityId": "91c6775a-6cd2-4cf0-9302-e630d58012f7",
+    "planCount": 9,
+    "reusedEvidenceCount": 0,
+    "newEvidenceCount": 9,
+    "collectionState": "MatchFound",
+    "freshness": "Missing",
+    "reasonCode": "NoObservation",
+    "acquisition": "ExternalQuery",
+    "externalCall": true,
+    "observationId": "a3070d42-c643-408f-a868-e2e6b7c51dea",
+    "collectedAt": "2026-09-19T09:15:15.73704\u002B00:00"
+  },
+  "moch": "NotCollected",
+  "beerShevaPermits": "NotCollected",
+  "privateTabuEvidenceCount": 0,
+  "identityGate": "not reached; AnalyzePropertyCase does not compare Tabu Gush/Parcel to the validated SpatialEntity",
+  "apartmentNumberInference": "not implemented; must not be added. SubParcel 8 coinciding with apartment 8 is not a rule."
+}

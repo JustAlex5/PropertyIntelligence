@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PropertyIntelligence.Application\PropertyIntelligence.Application.csproj" />
+    <ProjectReference Include="..\PropertyIntelligence.Domain\PropertyIntelligence.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Fonts\NotoSansHebrew-Regular.ttf" />
+    <EmbeddedResource Include="..\..\testdata\land-registry\mock-tabu-ben-gurion-10.json" LogicalName="testdata.land-registry.mock-tabu-ben-gurion-10.json" />
+    <EmbeddedResource Include="..\..\testdata\cadastre\mock-parcel-6962-123.json" LogicalName="testdata.cadastre.mock-parcel-6962-123.json" />
+    <EmbeddedResource Include="..\..\testdata\planning\mock-xplan-intersects-6962-123.json" LogicalName="testdata.planning.mock-xplan-intersects-6962-123.json" />
+    <EmbeddedResource Include="..\..\testdata\urban-renewal\mock-moch-complexes-6962.json" LogicalName="testdata.urban-renewal.mock-moch-complexes-6962.json" />
+    <EmbeddedResource Include="..\..\testdata\permits\mock-tlv-772-intersects-6962-123.json" LogicalName="testdata.permits.mock-tlv-772-intersects-6962-123.json" />
+  </ItemGroup>
+
+</Project>

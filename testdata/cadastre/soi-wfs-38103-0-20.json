@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "Parcels_ITM.697836",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[178277.1875, 574021.3094], [178258.4063, 574000.5579], [178254.6719, 573996.4328], [178248.1875, 574002.4329], [178244.4844, 574005.6203], [178243.7344, 574006.3703], [178234.25, 574014.8701], [178256.7188, 574039.934], [178276.0313, 574022.4969], [178277.1875, 574021.3094]]]]
+      },
+      "geometry_name": "the_geom",
+      "properties": {
+        "PARCEL_ID": 689116,
+        "GUSH_NUM": 38103,
+        "GUSH_SUFFI": 0,
+        "PARCEL": 20,
+        "LEGAL_AREA": 927,
+        "STATUS": 6,
+        "STATUS_TEX": "מוסדר",
+        "LOCALITY_I": 9000,
+        "LOCALITY_N": "באר שבע",
+        "SYS_DATE": "2023-08-29 14:12:17",
+        "ID": "38103--20",
+        "NOTE": "הנתון שטח רשום כאן אינו מהווה אסמכתה. לאסמכתה חוקית לשטח הרשום של חלקה יש לפנות ללשכות המרשם במשרד המשפטים.",
+        "SHAPE_AREA": 927.679903895
+      }
+    }
+  ],
+  "totalFeatures": 1,
+  "numberMatched": 1,
+  "numberReturned": 1,
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::2039" } }
+}

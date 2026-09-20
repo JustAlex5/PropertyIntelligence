@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Property Intelligence — Clerk token harness</title>
+  <script>
+    function boot() {
+      const key = document.getElementById("pk").value.trim();
+      if (!key) {
+        alert("Publishable key is required.");
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js";
+      script.setAttribute("data-clerk-publishable-key", key);
+      script.onload = async () => {
+        await window.Clerk.load();
+        await window.Clerk.addListener(async () => {
+          const session = window.Clerk.session;
+          const out = document.getElementById("token");
+          if (!session) {
+            out.value = "";
+            document.getElementById("status").textContent = "Signed out. Sign in below.";
+            return;
+          }
+          const token = await session.getToken();
+          out.value = token ?? "";
+          document.getElementById("status").textContent = "Signed in. Copy the token; do not store it in the repo.";
+        });
+        const mount = document.getElementById("clerk");
+        mount.innerHTML = "";
+        if (window.Clerk.user) {
+          window.Clerk.mountUserButton(mount);
+        } else {
+          window.Clerk.mountSignIn(mount);
+        }
+      };
+      document.head.appendChild(script);
+    }
+  </script>
+</head>
+<body>
+  <p>Serve this file from <code>http://localhost:3000</code> so Clerk <code>azp</code> is that origin. Paste the Development publishable key only.</p>
+  <label>Publishable key <input id="pk" size="80" /></label>
+  <button type="button" onclick="boot()">Load Clerk</button>
+  <div id="clerk"></div>
+  <p id="status"></p>
+  <textarea id="token" rows="6" cols="100" readonly></textarea>
+</body>
+</html>

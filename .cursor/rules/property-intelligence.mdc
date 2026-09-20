@@ -1,0 +1,16 @@
+---
+description: Non-negotiable Property Intelligence architecture and phase rules
+alwaysApply: true
+---
+
+# Property Intelligence core
+
+Follow `AGENTS.md`. Architecture lives in `docs/architecture/`. Agent tooling notes live in `docs/agent/`.
+
+- Implement only the approved phase; **STOP** before Phase 6 (billing/entitlements, Clerk Organizations as ACL, comments, Vertex, graph DB/UI, monitoring, subscriptions, enterprise RBAC, SeaweedFS/MinIO/S3). Phase 5 branding/assets/PDF is implemented per [PHASE_5_PLAN.md](docs/architecture/PHASE_5_PLAN.md).
+- .NET Domain has no Infrastructure/EF/HTTP/AI references.
+- Source → Evidence → Fact/Claim → Finding → Report. Provenance is mandatory. GET is side-effect free. Reports are insert-only snapshots.
+- AI never writes authoritative Facts. Findings are deterministic and explainable.
+- One `PropertyCase` for buyer and professional. No audience-specific business truth. Public collector knowledge is `SpatialEntity`-shared (not flattened onto a unit `Property`); uploads/findings/reports stay case-private (ADR-006, ADR-007).
+- No extra infrastructure without a demonstrated need. No “safe to buy” / legal-validity conclusions.
+- Provider DTOs do not leak into Domain. Agent skills do not change runtime architecture.

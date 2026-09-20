@@ -1,0 +1,73 @@
+{
+  "retrievedAt": "2026-09-19T09:09:14.640775+00:00",
+  "addressManualMapping": "\u05E8\u05D7\u05D1\u05EA \u05E8\u05D3\u0022\u05E7 16, \u05D1\u05D0\u05E8 \u05E9\u05D1\u05E2",
+  "addressAssociation": "NotValidatedInThisSlice",
+  "identity": {
+    "gush": "38103",
+    "gushSuffix": "0",
+    "parcel": "20",
+    "naturalKey": "38103/20"
+  },
+  "validation": {
+    "propertyCaseId": "f74626ca-42ac-4079-983d-94f758db27e4",
+    "status": "Validated",
+    "parcelSpatialEntityId": "a53b6584-3b0f-434c-9d74-165f4b7e8ed5",
+    "identity": {
+      "gush": "38103",
+      "gushSuffix": "0",
+      "parcel": "20",
+      "naturalKey": "38103/20"
+    },
+    "localityCode": "9000",
+    "localityName": "\u05D1\u05D0\u05E8 \u05E9\u05D1\u05E2",
+    "cadastralStatus": "\u05DE\u05D5\u05E1\u05D3\u05E8",
+    "source": "Survey of Israel Parcels_ITM",
+    "locator": "https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS\u0026version=1.1.0\u0026request=GetFeature\u0026typeName=opendata%3AParcels_ITM\u0026outputFormat=application%2Fjson\u0026srsName=EPSG%3A2039\u0026maxFeatures=5\u0026CQL_FILTER=GUSH_NUM%3D38103%20AND%20GUSH_SUFFI%3D0%20AND%20PARCEL%3D20",
+    "isFixture": false,
+    "retrievedAt": "2026-09-19T09:09:13.783462\u002B00:00",
+    "sourceRecordId": "689116",
+    "sourceLastUpdatedAt": "2023-08-29T14:12:17\u002B00:00",
+    "registeredAreaInformational": 927,
+    "shapeAreaDiagnostic": 927.6799038953509,
+    "geometrySrid": 2039,
+    "geometryType": "MultiPolygon",
+    "disclaimerCode": "NotLegalCadastralReconstruction",
+    "limitations": [
+      "NotLegalCadastralReconstruction",
+      "Registered GIS area is informational and is not a legal cadastral exhibit.",
+      "This slice validates cadastral identity, not the intake address.",
+      "\u05D4\u05E0\u05EA\u05D5\u05DF \u05E9\u05D8\u05D7 \u05E8\u05E9\u05D5\u05DD \u05DB\u05D0\u05DF \u05D0\u05D9\u05E0\u05D5 \u05DE\u05D4\u05D5\u05D5\u05D4 \u05D0\u05E1\u05DE\u05DB\u05EA\u05D4. \u05DC\u05D0\u05E1\u05DE\u05DB\u05EA\u05D4 \u05D7\u05D5\u05E7\u05D9\u05EA \u05DC\u05E9\u05D8\u05D7 \u05D4\u05E8\u05E9\u05D5\u05DD \u05E9\u05DC \u05D7\u05DC\u05E7\u05D4 \u05D9\u05E9 \u05DC\u05E4\u05E0\u05D5\u05EA \u05DC\u05DC\u05E9\u05DB\u05D5\u05EA \u05D4\u05DE\u05E8\u05E9\u05DD \u05D1\u05DE\u05E9\u05E8\u05D3 \u05D4\u05DE\u05E9\u05E4\u05D8\u05D9\u05DD."
+    ],
+    "addressAssociation": "NotValidatedInThisSlice"
+  },
+  "spatialEntity": {
+    "id": "a53b6584-3b0f-434c-9d74-165f4b7e8ed5",
+    "kind": "Parcel",
+    "naturalKey": "38103/20",
+    "srid": 2039
+  },
+  "collectors": {
+    "xplan": {
+      "parcelSpatialEntityId": "a53b6584-3b0f-434c-9d74-165f4b7e8ed5",
+      "planCount": 9,
+      "reusedEvidenceCount": 0,
+      "newEvidenceCount": 9,
+      "collectionState": "MatchFound",
+      "freshness": "Missing",
+      "reasonCode": "NoObservation",
+      "acquisition": "ExternalQuery",
+      "externalCall": true,
+      "observationId": "df9cef78-ee7e-4ce6-88aa-caa8d74134cc",
+      "collectedAt": "2026-09-19T09:09:14.564576\u002B00:00"
+    },
+    "moch": {
+      "coverage": "NotCollected",
+      "reason": "LiveMoch is not implemented / legally gated."
+    },
+    "municipalPermits": {
+      "coverage": "NotCollected",
+      "reason": "No supported Be\u0027er Sheva permit collector. Tel Aviv IView2 was not used."
+    }
+  },
+  "propertyId": null
+}

@@ -1,0 +1,23 @@
+{
+  "source": {
+    "name": "MOCH declared Pinui-Binui complexes fixture",
+    "locator": "testdata/urban-renewal/mock-moch-complexes-6962.json",
+    "resourceId": "f65a0daf-f737-49c5-9424-d378d52104f5"
+  },
+  "complexes": [
+    {
+      "mithamId": "4017",
+      "name": "רקאנטי",
+      "settlementCode": "5000",
+      "track": "פינוי בינוי",
+      "statusText": "תכנית מאושרת - אחרי רישוי",
+      "inExecution": false,
+      "declarationDate": "2024-05-10T00:00:00Z",
+      "permitCountText": "1",
+      "mavatLocator": null,
+      "govmapLocator": "https://www.govmap.gov.il/map.html?lay=ADD_PROJECTS_UR_MUCHRAZ",
+      "srid": 2039,
+      "wkt": "MULTIPOLYGON(((178400 665400, 178500 665400, 178500 665500, 178400 665500, 178400 665400)))"
+    }
+  ]
+}

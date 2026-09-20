@@ -1,0 +1,25 @@
+{
+  "fixtureId": "mock-tabu-ben-gurion-10",
+  "source": {
+    "name": "Israel Land Registry extract",
+    "kind": "LandRegistry",
+    "channel": "UserProvided",
+    "authorityClass": "OfficialRegistry"
+  },
+  "property": {
+    "block": "6962",
+    "parcel": "123",
+    "subParcel": "17",
+    "description": "apartment"
+  },
+  "ownership": {
+    "registeredOwnerName": "ישראל ישראלי",
+    "share": { "numerator": 1, "denominator": 1 }
+  },
+  "encumbrances": {
+    "mortgages": [{ "rank": 1 }],
+    "cautionNotes": [{ "legalBasis": "126" }],
+    "attachments": [],
+    "courtOrders": []
+  }
+}

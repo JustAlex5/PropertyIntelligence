@@ -1,0 +1,33 @@
+# Visual Studio / .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.DotSettings.user
+
+# Test / coverage
+TestResults/
+coverage/
+
+# Build
+artifacts/
+*.nupkg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local object storage (Phase 5 adapter; not a production store)
+data/
+
+# Secrets
+appsettings.*.local.json
+*.pfx
+.env
+.env.*
+
+# Rider
+.idea/

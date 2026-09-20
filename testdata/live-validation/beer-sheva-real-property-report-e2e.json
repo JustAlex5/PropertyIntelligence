@@ -1,0 +1,254 @@
+{
+  "retrievedAt": "2026-09-20T10:51:18.116021+00:00",
+  "highestStage": "PDF",
+  "stages": {
+    "soi": {
+      "statusCode": 200,
+      "status": "Validated",
+      "naturalKey": "38103/20"
+    },
+    "xplan": {
+      "statusCode": 200,
+      "collectionState": "MatchFound",
+      "matchCount": 9
+    },
+    "tabu": {
+      "statusCode": 201,
+      "parserId": "OfficialTabuPdfParser",
+      "identityAccepted": true,
+      "gush": "38103",
+      "parcel": "20",
+      "subParcel": "8",
+      "sectionCoverage": {
+        "cadastralIdentity": "Parsed",
+        "unit": "Parsed",
+        "ownership": "Parsed",
+        "mortgages": "NotParsed",
+        "restrictions": "NotParsed",
+        "orders": "NotParsed",
+        "easements": "Parsed",
+        "remarks": "Parsed"
+      }
+    },
+    "analysis": {
+      "statusCode": 200
+    },
+    "reportSnapshot": {
+      "statusCode": 201,
+      "schemaVersion": "1.4",
+      "sectionIds": [
+        "summary",
+        "propertyIdentification",
+        "ownership",
+        "encumbrances",
+        "coverage",
+        "planning",
+        "itemsRequiringReview",
+        "sourcesAndMethodology",
+        "sourcesAndEvidence"
+      ]
+    },
+    "pdf": {
+      "statusCode": 200,
+      "downloadStatusCode": 200,
+      "byteSize": 75505,
+      "localPath": "data/reports/beer-sheva-radak-16-customer-report-v1.1.pdf"
+    }
+  },
+  "facts": {
+    "privateFactTypes": [
+      "ParcelIdentity",
+      "PropertyDescription",
+      "RegisteredEasement",
+      "RegisteredOwnership",
+      "RegisteredRemark",
+      "RegisteredUnitCharacteristics"
+    ],
+    "encumbranceAbsenceCount": 0,
+    "cadastral": {
+      "gush": "38103",
+      "parcel": "20",
+      "subParcel": "8"
+    },
+    "unit": {
+      "areaSquareMeters": 79,
+      "floorPresent": true,
+      "descriptionPresent": true,
+      "commonPropertyShare": {
+        "numerator": 8,
+        "denominator": 224
+      }
+    },
+    "ownershipShare": {
+      "numerator": 1,
+      "denominator": 1
+    }
+  },
+  "snapshot": {
+    "parcel": {
+      "block": "38103",
+      "parcel": "20",
+      "subParcel": "8"
+    },
+    "descriptionPresent": true,
+    "ownershipShare": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "encumbranceItemCount": 0,
+    "absentInThisExtractCount": 0,
+    "hasUnitCharacteristics": true,
+    "sellerComparison": "NotEvaluated",
+    "hasUrbanRenewalAndPermitsSection": false,
+    "planningPlanCount": 9,
+    "planningCoverageState": "MatchFound",
+    "containsNoMortgagePhrase": false,
+    "containsNoPermitPhrase": false
+  },
+  "pdfSignals": {
+    "startsWithPdf": true,
+    "containsNotoHebrew": true,
+    "contains38103": false,
+    "containsUnsafeAbsenceEnglish": false
+  },
+  "collections": [
+    {
+      "Kind": "Planning",
+      "State": "MatchFound",
+      "MatchCount": 9
+    }
+  ],
+  "findings": [
+    {
+      "code": "XplanCoverageLimitedToOnlinePlans",
+      "severity": "Info",
+      "ruleId": "XplanCoverageLimitationRule",
+      "factTypes": [
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanIdentity",
+        "PlanStatus"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "UrbanRenewalPermitCoverageLimitation",
+      "severity": "Info",
+      "ruleId": "UrbanRenewalPermitCoverageLimitationRule",
+      "factTypes": [],
+      "sources": []
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanStatus",
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanStatus",
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanIdentity",
+        "PlanStatus"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanStatus",
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanIdentity",
+        "PlanStatus"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanStatus",
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanIdentity",
+        "PlanStatus"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    },
+    {
+      "code": "IntersectingPlanFound",
+      "severity": "Info",
+      "ruleId": "IntersectingPlanRule",
+      "factTypes": [
+        "PlanStatus",
+        "PlanIdentity"
+      ],
+      "sources": [
+        "Planning Administration XPLAN layer 1"
+      ]
+    }
+  ],
+  "apartmentNumberInIntake": false,
+  "localPrivateFiles": [
+    "data/reports/beer-sheva-radak-16-customer-report-v1.1.pdf",
+    "data/reports/beer-sheva-radak-16-customer-report-v1.1-snapshot.json"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "retrievedAt": "2026-09-19T09:38:24.152119+00:00",
+  "ingest": "Created",
+  "identity": {
+    "gush": "38103",
+    "parcel": "20",
+    "subParcel": "8",
+    "accepted": true
+  },
+  "analysisStatus": 200,
+  "analysisCode": "OK"
+}

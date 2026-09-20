@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PropertyIntelligence.Api/PropertyIntelligence.Api.csproj" />
+    <Project Path="src/PropertyIntelligence.Application/PropertyIntelligence.Application.csproj" />
+    <Project Path="src/PropertyIntelligence.Domain/PropertyIntelligence.Domain.csproj" />
+    <Project Path="src/PropertyIntelligence.Infrastructure/PropertyIntelligence.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PropertyIntelligence.IntegrationTests/PropertyIntelligence.IntegrationTests.csproj" />
+    <Project Path="tests/PropertyIntelligence.UnitTests/PropertyIntelligence.UnitTests.csproj" />
+  </Folder>
+</Solution>

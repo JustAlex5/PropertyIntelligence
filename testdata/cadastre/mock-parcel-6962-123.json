@@ -1,0 +1,16 @@
+{
+  "fixtureId": "mock-parcel-6962-123",
+  "source": {
+    "name": "Survey of Israel cadastral fixture",
+    "kind": "Other",
+    "channel": "OfficialApi",
+    "authorityClass": "Government",
+    "locator": "testdata/cadastre/mock-parcel-6962-123.json"
+  },
+  "block": "6962",
+  "parcel": "123",
+  "srid": 2039,
+  "wkt": "MULTIPOLYGON(((178400 665400, 178500 665400, 178500 665500, 178400 665500, 178400 665400)))",
+  "disclaimerCode": "NotLegalCadastralReconstruction",
+  "note": "Synthetic ITM polygon for tests. Not a legal cadastral reconstruction."
+}

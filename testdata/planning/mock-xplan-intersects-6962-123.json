@@ -1,0 +1,64 @@
+{
+  "fixtureId": "mock-xplan-intersects-6962-123",
+  "source": {
+    "name": "Planning Administration XPLAN layer 1 fixture",
+    "kind": "PlanningAdministration",
+    "channel": "OfficialApi",
+    "authorityClass": "Government",
+    "locator": "testdata/planning/mock-xplan-intersects-6962-123.json"
+  },
+  "displayFieldName": "plan_name",
+  "geometryType": "esriGeometryPolygon",
+  "spatialReference": { "wkid": 2039, "latestWkid": 2039 },
+  "fields": [],
+  "features": [
+    {
+      "attributes": {
+        "objectid": 101,
+        "mp_id": 99001001,
+        "pl_number": "תא/5555",
+        "pl_name": "תכנית בדיקה מאושרת",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/99001001",
+        "last_update_date": 1704067200000,
+        "pl_date_8": 1672531200000,
+        "internet_short_status": "אישור"
+      },
+      "geometry": {
+        "rings": [
+          [
+            [178380, 665380],
+            [178520, 665380],
+            [178520, 665520],
+            [178380, 665520],
+            [178380, 665380]
+          ]
+        ]
+      }
+    },
+    {
+      "attributes": {
+        "objectid": 102,
+        "mp_id": 99001002,
+        "pl_number": "תא/6666",
+        "pl_name": "תכנית בדיקה בהפקדה",
+        "station_desc": "הפקדה להתנגדויות/השגות",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/99001002",
+        "last_update_date": 1719792000000,
+        "pl_date_8": null,
+        "internet_short_status": "הפקדה"
+      },
+      "geometry": {
+        "rings": [
+          [
+            [178450, 665450],
+            [178560, 665450],
+            [178560, 665560],
+            [178450, 665560],
+            [178450, 665450]
+          ]
+        ]
+      }
+    }
+  ]
+}

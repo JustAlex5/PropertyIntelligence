@@ -1,0 +1,123 @@
+using PropertyIntelligence.Application.Assets;
+
+namespace PropertyIntelligence.UnitTests.Assets;
+
+public sealed class LogoImageValidatorTests
+{
+    [Fact]
+    public void Accepts_png_jpeg_and_webp()
+    {
+        var png = LogoImageValidator.Validate(TestImages.Png1x1(), "image/png");
+        Assert.Equal("image/png", png.ContentType);
+        Assert.Equal(1, png.Width);
+
+        var jpeg = LogoImageValidator.Validate(TestImages.Jpeg1x1(), "image/jpeg");
+        Assert.Equal("image/jpeg", jpeg.ContentType);
+
+        var webp = LogoImageValidator.Validate(TestImages.Webp1x1(), "image/webp");
+        Assert.Equal("image/webp", webp.ContentType);
+        Assert.Equal(1, webp.Width);
+    }
+
+    [Fact]
+    public void Rejects_svg_even_with_image_content_type()
+    {
+        var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>"u8.ToArray();
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(svg, "image/svg+xml"));
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(svg, "image/png"));
+    }
+
+    [Fact]
+    public void Rejects_fake_image_with_image_content_type()
+    {
+        var fake = "this is not an image"u8.ToArray();
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(fake, "image/png"));
+    }
+
+    [Fact]
+    public void Rejects_size_over_limit()
+    {
+        var bytes = new byte[LogoImageValidator.DefaultMaxBytes + 1];
+        Buffer.BlockCopy(TestImages.Png1x1(), 0, bytes, 0, TestImages.Png1x1().Length);
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(bytes, "image/png"));
+    }
+
+    [Fact]
+    public void Rejects_unreasonable_dimensions()
+    {
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(TestImages.PngHugeHeader(), "image/png"));
+    }
+
+    [Fact]
+    public void Rejects_content_type_mismatch()
+    {
+        Assert.Throws<ArgumentException>(() => LogoImageValidator.Validate(TestImages.Png1x1(), "image/jpeg"));
+    }
+
+    [Fact]
+    public void Original_filename_is_sanitized_display_metadata()
+    {
+        var sanitized = LogoImageValidator.SanitizeFileName("../../etc/passwd.png");
+        Assert.Equal("passwd.png", sanitized);
+        Assert.DoesNotContain("..", sanitized);
+        Assert.DoesNotContain("/", sanitized);
+        Assert.Equal("logo", LogoImageValidator.SanitizeFileName("   "));
+    }
+}
+
+internal static class TestImages
+{
+    public static byte[] Png1x1() =>
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+        0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xDE,
+        0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54,
+        0x08, 0xD7, 0x63, 0xF8, 0xCF, 0xC0, 0x00, 0x00,
+        0x00, 0x03, 0x00, 0x01, 0x18, 0xDD, 0x8D, 0xB4,
+        0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
+        0xAE, 0x42, 0x60, 0x82
+    ];
+
+    public static byte[] Jpeg1x1() =>
+    [
+        0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01,
+        0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xDB, 0x00, 0x43,
+        0x00, 0x08, 0x06, 0x06, 0x07, 0x06, 0x05, 0x08, 0x07, 0x07, 0x07, 0x09,
+        0x09, 0x08, 0x0A, 0x0C, 0x14, 0x0D, 0x0C, 0x0B, 0x0B, 0x0C, 0x19, 0x12,
+        0x13, 0x0F, 0x14, 0x1D, 0x1A, 0x1F, 0x1E, 0x1D, 0x1A, 0x1C, 0x1C, 0x20,
+        0x24, 0x2E, 0x27, 0x20, 0x22, 0x2C, 0x23, 0x1C, 0x1C, 0x28, 0x37, 0x29,
+        0x2C, 0x30, 0x31, 0x34, 0x34, 0x34, 0x1F, 0x27, 0x39, 0x3D, 0x38, 0x32,
+        0x3C, 0x2E, 0x33, 0x34, 0x32, 0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x00, 0x01,
+        0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xFF, 0xC4, 0x00, 0x14, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x03, 0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00,
+        0x3F, 0x00, 0x7F, 0xFF, 0xD9
+    ];
+
+    public static byte[] Webp1x1() =>
+    [
+        (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0x16, 0x00, 0x00, 0x00,
+        (byte)'W', (byte)'E', (byte)'B', (byte)'P',
+        (byte)'V', (byte)'P', (byte)'8', (byte)'X', 0x0A, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00
+    ];
+
+    public static byte[] PngHugeHeader()
+    {
+        var bytes = new byte[24];
+        Buffer.BlockCopy(Png1x1(), 0, bytes, 0, 24);
+        bytes[16] = 0x00;
+        bytes[17] = 0x00;
+        bytes[18] = 0x4E;
+        bytes[19] = 0x20;
+        bytes[20] = 0x00;
+        bytes[21] = 0x00;
+        bytes[22] = 0x4E;
+        bytes[23] = 0x20;
+        return bytes;
+    }
+}

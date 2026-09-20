@@ -1,0 +1,278 @@
+{
+  "runAt": "2026-09-19T08:16:00Z",
+  "address": {
+    "city": "תל אביב-יפו",
+    "street": "שדרות בן גוריון",
+    "houseNumber": "10",
+    "country": "IL"
+  },
+  "caseId": "55b726cc-b5f2-4268-80ee-de17d92d310e",
+  "e2eCompleted": false,
+  "blockedAt": ["analysis", "reportSnapshot", "pdf"],
+  "propertyResolution": {
+    "httpStatus": 200,
+    "status": "Unique",
+    "resolverImplementation": "FixtureAddressResolver",
+    "liveCadastralProof": false,
+    "propertyId": null,
+    "parcelSpatialEntityId": "b31dd9b1-915d-47f3-9118-5e4b4312f942",
+    "subParcelSpatialEntityId": null,
+    "candidates": [
+      {
+        "block": "6962",
+        "parcel": "123",
+        "locator": "fixture:govmap-searchAndLocate",
+        "rawProviderRef": "mock-unique"
+      }
+    ],
+    "warning": "Cadastral 6962/123 was returned by a hardcoded fixture, not live GovMap/SOI. It must not be presented as the real identity of שדרות בן גוריון 10."
+  },
+  "cadastralIdentity": {
+    "proven": false,
+    "applicationReturned": {
+      "block": "6962",
+      "parcel": "123",
+      "subParcel": null,
+      "source": "fixture"
+    },
+    "geometryProvider": "FixtureParcelGeometryProvider",
+    "geometryLocator": "testdata/cadastre/mock-parcel-6962-123.json",
+    "geometryDisclaimerCode": "NotLegalCadastralReconstruction"
+  },
+  "collections": [
+    {
+      "source": "XplanLayer1",
+      "kind": "Planning",
+      "attempted": true,
+      "httpStatus": 200,
+      "freshnessBefore": "Missing",
+      "reasonCode": "NoObservation",
+      "acquisition": "ExternalQuery",
+      "externalCall": true,
+      "collectionState": "MatchFound",
+      "collectedAt": "2026-09-19T08:16:04.485579+00:00",
+      "observationId": "8a0ff0f8-793b-4cfc-ad51-50be1ce77ef9",
+      "matchCount": 10,
+      "newEvidenceCount": 10,
+      "reusedEvidenceCount": 0,
+      "singleFlightCanonicalKey": "pi-collection-flight|b31dd9b1-915d-47f3-9118-5e4b4312f942|XplanLayer1|XplanLayer1Collector|1.0|XplanLayer1Parser|1.0",
+      "singleFlightOutcome": "Success",
+      "providerHttp": {
+        "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query",
+        "status": 200,
+        "durationMs": 19753
+      },
+      "spatialCaveat": "Query used fixture parcel polygon for 6962/123, not a live-proven Ben Gurion 10 geometry."
+    },
+    {
+      "source": "MochDeclaredComplexes",
+      "kind": "UrbanRenewal",
+      "attempted": true,
+      "httpStatus": 409,
+      "errorCode": "LivePayloadPersistenceDisabled",
+      "errorMessage": "Live MOCH urban-renewal persistence is disabled pending legal review. Use fixtures.",
+      "freshnessBefore": null,
+      "acquisition": null,
+      "externalCall": false,
+      "collectionState": "NotCollected",
+      "gate": "CollectUrbanRenewalKnowledge rejects Collectors:UrbanRenewalSource=LiveMoch before any provider call. No live MOCH adapter is registered."
+    },
+    {
+      "source": "TelAvivIView2Layer772",
+      "kind": "Permits",
+      "attempted": true,
+      "httpStatus": 200,
+      "freshnessBefore": "Missing",
+      "reasonCode": "NoObservation",
+      "acquisition": "ExternalQuery",
+      "externalCall": true,
+      "collectionState": "CollectedNoMatch",
+      "collectedAt": "2026-09-19T08:16:10.980572+00:00",
+      "observationId": "a3eaa30a-08b4-4346-811f-a499a64438d2",
+      "applicationCount": 0,
+      "issuedPermitCount": 0,
+      "newEvidenceCount": 0,
+      "singleFlightCanonicalKey": "pi-collection-flight|b31dd9b1-915d-47f3-9118-5e4b4312f942|TelAvivIView2Layer772|TelAvivIView2Layer772Collector|1.0|TelAvivIView2Layer772Parser|1.0",
+      "singleFlightOutcome": "Success",
+      "providerHttp": {
+        "url": "https://gisn.tel-aviv.gov.il/arcgis/rest/services/IView2/MapServer/772/query",
+        "status": 200,
+        "durationMs": 534
+      },
+      "spatialCaveat": "No-match is for fixture polygon 6962/123, not a proven statement about the real address."
+    },
+    {
+      "source": "Tabu",
+      "kind": "LandRegistry",
+      "attempted": false,
+      "collectionState": "NotCollected",
+      "reason": "No approved automatic Tabu purchase integration. Synthetic fixture ingest was not used."
+    }
+  ],
+  "externalCallCounts": {
+    "XplanLayer1": 1,
+    "MochDeclaredComplexes": 0,
+    "TelAvivIView2Layer772": 1,
+    "GovMapAddress": 0,
+    "SoiCadastre": 0,
+    "Tabu": 0
+  },
+  "sharedKnowledgeReused": [],
+  "evidence": [
+    {
+      "id": "115203ff-c523-49c6-9d4b-8cd530c2a8b4",
+      "parserId": "ParcelGeometryParser",
+      "spatialEntityKind": "Parcel",
+      "note": "Fixture cadastral geometry, not live SOI/GovMap."
+    },
+    {
+      "parserId": "XplanLayer1Parser",
+      "count": 10,
+      "custody": "shared SpatialEntity Plan"
+    }
+  ],
+  "facts": {
+    "parcelGeometry": {
+      "type": "ParcelGeometry",
+      "srid": 2039,
+      "disclaimerCode": "NotLegalCadastralReconstruction",
+      "fromFixture": true
+    },
+    "plans": [
+      {
+        "mpId": "5000289209.0",
+        "planNumber": "507-0177683",
+        "planName": "תכנית למסגרות חינוכיות לגיל הרך תא/ 4053",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5000337483.0",
+        "planNumber": "507-0271700",
+        "planName": "תא/מק/'צ' - תכנית לשטחים למבנים ומוסדות ציבור",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5000676979.0",
+        "planNumber": "507-0501155",
+        "planName": "תא/מק/4658 תכנית משלימה לתכניות מפורטות לקווי מתע\"ן בעיר תל אביב יפו",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5000877885.0",
+        "planNumber": "507-0535294",
+        "planName": "תא/4241 שירותים ציבוריים ומבנים זמניים",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5000905181.0",
+        "planNumber": "507-0584706",
+        "planName": "תא/4715 \"בייארות\" - תוכנית שימור לבתי הבאר בתל אביב - יפו",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5000940053.0",
+        "planNumber": "507-0646547",
+        "planName": "תא/מק/4800 - מתקני חניה אוטומטיים לכלי רכב דו גלגליים",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5005159534.0",
+        "planNumber": "507-1007715",
+        "planName": "מדיניות פיתוח בסביבת מתען - מחוז תל אביב",
+        "stationDesc": "מסמך מדיניות",
+        "mappedStatus": "Unknown",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5005246532.0",
+        "planNumber": "507-1123876",
+        "planName": "תא/5500 עידכון תכנית המתאר",
+        "stationDesc": "הכרעה בהתנגדויות / אישור",
+        "mappedStatus": "Unknown",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "5005421374.0",
+        "planNumber": "507-1401363",
+        "planName": "תא/מק/6060 תכנית למיסוד הקלות",
+        "stationDesc": "בבדיקה תכנונית",
+        "mappedStatus": "PlanningReview",
+        "spatialRelation": "Intersects"
+      },
+      {
+        "mpId": "99005182356.0",
+        "planNumber": "תמא/ 60",
+        "planName": "תכנית משלימה לתכניות מפורטות לקווי מטרו במטרופולין תל אביב",
+        "stationDesc": "אישור",
+        "mappedStatus": "Approved",
+        "spatialRelation": "Intersects"
+      }
+    ]
+  },
+  "findings": [],
+  "sourceCoverage": [
+    {
+      "source": "Planning",
+      "state": "MatchFound",
+      "acquisition": "ExternalQuery"
+    },
+    {
+      "source": "UrbanRenewal",
+      "state": "NotCollected"
+    },
+    {
+      "source": "Permits",
+      "state": "CollectedNoMatch",
+      "acquisition": "ExternalQuery"
+    },
+    {
+      "source": "Tabu",
+      "state": "NotCollected"
+    }
+  ],
+  "reportId": null,
+  "reportSchemaVersion": null,
+  "findingRuleSetVersion": "1.2",
+  "reportPdfId": null,
+  "reportPdfPath": null,
+  "pdfNotGeneratedReason": "GenerateReport requires CaseStatus.Analyzed. AnalyzePropertyCase requires at least one case-private evidence item and currently parses it as a land-registry extract. Tabu was NotCollected by instruction.",
+  "limitations": [
+    "Address→parcel resolution is fixture-only (FixtureAddressResolver). 6962/123 is not live-proven.",
+    "Parcel polygon is a recorded fixture, not Survey of Israel / GovMap live cadastre.",
+    "No PropertyId / SubParcel: those are created only from Tabu extract binding.",
+    "XPLAN and Tel Aviv permit results used the fixture polygon; they are not attributable to the real address.",
+    "Spatial Intersects is not statutory applicability of a plan to a unit.",
+    "MOCH declared-complex collection is gated (409 LivePayloadPersistenceDisabled).",
+    "Tabu / ownership / mortgages / caution notes were not collected.",
+    "Default production MaxAgeHours is unset (MissingPolicy). This run did not set TTLs.",
+    "Analysis and ReportSnapshot/PDF could not be produced without private land-registry evidence.",
+    "Not a legal opinion. No 'safe to buy' or title-clean conclusion."
+  ],
+  "configurationUsed": {
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "Authentication:Mode": "Test",
+    "Collectors:PlanningSource": "LiveXplan",
+    "Collectors:PermitSource": "LiveTelAvivIView2",
+    "Collectors:UrbanRenewalSource": "LiveMoch",
+    "Collectors:PersistLiveGovernmentPayloads": true,
+    "KnowledgeFreshness:Sources:*:MaxAgeHours": null,
+    "committedAppsettingsDefaults": {
+      "Collectors:PlanningSource": "Fixture",
+      "Collectors:PermitSource": "Fixture",
+      "Collectors:UrbanRenewalSource": "Fixture",
+      "Collectors:PersistLiveGovernmentPayloads": false
+    }
+  }
+}

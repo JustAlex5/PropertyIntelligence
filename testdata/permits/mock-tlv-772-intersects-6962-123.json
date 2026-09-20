@@ -1,0 +1,64 @@
+{
+  "displayFieldName": "request_num",
+  "geometryType": "esriGeometryPolygon",
+  "spatialReference": { "wkid": 2039 },
+  "fields": [],
+  "features": [
+    {
+      "attributes": {
+        "request_num": "TLV-APP-1001",
+        "open_request": 1715299200000,
+        "request_stage": "בקשה הוגשה",
+        "permission_num": null,
+        "permission_date": null,
+        "building_stage": null,
+        "sw_tama_38": "כן",
+        "building_num": "12",
+        "addresses": "שדרות בן גוריון 10",
+        "tr_hathalat_bniya": null,
+        "occupation": null,
+        "finished": null,
+        "url_hadmaya": null
+      },
+      "geometry": {
+        "rings": [
+          [
+            [178410, 665410],
+            [178490, 665410],
+            [178490, 665490],
+            [178410, 665490],
+            [178410, 665410]
+          ]
+        ]
+      }
+    },
+    {
+      "attributes": {
+        "request_num": "TLV-ISS-2002",
+        "open_request": 1672531200000,
+        "request_stage": "היתר הוצא",
+        "permission_num": "2024-001",
+        "permission_date": 1717200000000,
+        "building_stage": "בבניה",
+        "sw_tama_38": null,
+        "building_num": "12",
+        "addresses": "שדרות בן גוריון 10",
+        "tr_hathalat_bniya": 1719792000000,
+        "occupation": null,
+        "finished": null,
+        "url_hadmaya": "https://gisn.tel-aviv.gov.il/"
+      },
+      "geometry": {
+        "rings": [
+          [
+            [178420, 665420],
+            [178480, 665420],
+            [178480, 665480],
+            [178420, 665480],
+            [178420, 665420]
+          ]
+        ]
+      }
+    }
+  ]
+}

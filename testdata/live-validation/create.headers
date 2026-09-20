@@ -1,0 +1,7 @@
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Sat, 19 Sep 2026 08:15:31 GMT
+Server: Kestrel
+Location: /api/v1/property-cases/55b726cc-b5f2-4268-80ee-de17d92d310e
+Transfer-Encoding: chunked
+
