@@ -17,7 +17,7 @@ PR and `master` push run [`.github/workflows/ci.yml`](../../.github/workflows/ci
 
 Runner: GitHub-hosted `ubuntu-latest`. Timeout: 30 minutes. Concurrency group `ci-CI-<ref>` cancels superseded runs.
 
-Permissions: workflow `contents: read`. The build job adds `actions: write` only so TRX files can be uploaded. Checkout sets `persist-credentials: false`. Third-party Actions are GitHub-owned and pinned by commit SHA.
+Permissions: workflow `contents: read` (inherited by the build job). Checkout sets `persist-credentials: false`. Third-party Actions are GitHub-owned and pinned by commit SHA. TRX upload uses `actions/upload-artifact` without extra token write scopes.
 
 ```
 Checkout
