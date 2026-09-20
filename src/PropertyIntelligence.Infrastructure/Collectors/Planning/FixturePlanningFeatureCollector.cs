@@ -8,6 +8,7 @@ namespace PropertyIntelligence.Infrastructure.Collectors.Planning;
 public sealed class FixturePlanningFeatureCollector : IPlanningFeatureCollector
 {
     public const string ResourceName = "testdata.planning.mock-xplan-intersects-6962-123.json";
+    public const string GoldenResourceName = "testdata.planning.mock-xplan-intersects-38103-20.json";
     public const string OfficialEndpoint =
         "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query";
     private int _calls;
@@ -22,11 +23,18 @@ public sealed class FixturePlanningFeatureCollector : IPlanningFeatureCollector
         Interlocked.Increment(ref _calls);
         _ = parcelPolygonWkt;
         _ = srid;
-        using var stream = typeof(FixturePlanningFeatureCollector).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException("XPLAN fixture is missing.");
+        var results = new List<PlanningFeatureDraft>();
+        results.AddRange(ParseResource(ResourceName));
+        results.AddRange(ParseResource(GoldenResourceName));
+        return Task.FromResult<IReadOnlyList<PlanningFeatureDraft>>(results);
+    }
+
+    private static IReadOnlyList<PlanningFeatureDraft> ParseResource(string resourceName)
+    {
+        using var stream = typeof(FixturePlanningFeatureCollector).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"XPLAN fixture {resourceName} is missing.");
         using var reader = new StreamReader(stream);
-        var json = reader.ReadToEnd();
-        return Task.FromResult(XplanFeatureSetMapper.Parse(json, $"{OfficialEndpoint}#fixture"));
+        return XplanFeatureSetMapper.Parse(reader.ReadToEnd(), $"{OfficialEndpoint}#fixture");
     }
 }
 

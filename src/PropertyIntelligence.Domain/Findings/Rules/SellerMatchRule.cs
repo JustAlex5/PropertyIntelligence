@@ -10,16 +10,17 @@ public sealed class SellerMatchRule : IFindingRule
 
     public IReadOnlyList<Finding> Evaluate(AnalysisContext context)
     {
-        if (!SellerIdentity.IsEvaluable(context.Seller.DisplayName))
+        if (!SellerIdentity.IsEvaluable(context.Seller?.DisplayName))
         {
             return [];
         }
 
+        var sellerName = context.Seller!.DisplayName;
         var findings = new List<Finding>();
         foreach (var fact in context.Facts.Where(f => f.Type == FactType.RegisteredOwnership && f.Origin == FactOrigin.OfficialRecord))
         {
             var payload = fact.Payload<RegisteredOwnershipPayload>();
-            var match = PersonName.EqualsNormalized(context.Seller.DisplayName, payload.OwnerDisplayName);
+            var match = PersonName.EqualsNormalized(sellerName, payload.OwnerDisplayName);
             findings.Add(Finding.Create(
                 context.PropertyCaseId,
                 match ? FindingCode.SellerMatchesRegisteredOwner : FindingCode.SellerDoesNotMatchRegisteredOwner,
@@ -30,7 +31,7 @@ public sealed class SellerMatchRule : IFindingRule
                     match ? "SellerNameEqualsRegisteredOwner" : "SellerNameDoesNotEqualRegisteredOwner",
                     new Dictionary<string, string?>
                     {
-                        ["sellerName"] = context.Seller.DisplayName,
+                        ["sellerName"] = sellerName,
                         ["registeredOwnerName"] = payload.OwnerDisplayName
                     }),
                 [fact.Id],

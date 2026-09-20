@@ -90,6 +90,47 @@ public static class ReportCoverageComposer
         return items;
     }
 
+    public static IReadOnlyList<ReportCoverageItem> ComposeDiscovery(
+        IReadOnlyList<EvidenceRecord> evidence,
+        IReadOnlyList<Fact> facts,
+        IReadOnlyList<CollectionRun> runs,
+        bool cadastralParcelBound)
+    {
+        var publicEvidence = DiscoveryProjection.PublicEvidence(evidence);
+        var publicFacts = DiscoveryProjection.PublicFacts(facts);
+        return
+        [
+            new ReportCoverageItem(
+                "addressResolution",
+                "שיוך כתובת לחלקה",
+                cadastralParcelBound ? ReportCoverageState.Collected : ReportCoverageState.NotCollected,
+                cadastralParcelBound
+                    ? "נמסרה כתובת. זהות החלקה אומתה מול מקור קדסטרי רשמי. שירות כתובות ארצי אינו מחובר, ולכן השיוך בין הכתובת לחלקה אינו מאומת אוטומטית."
+                    : ReportCoverageCopy.Wording(ReportCoverageState.NotCollected),
+                cadastralParcelBound ? "NotValidatedInThisSlice" : null),
+            Source(
+                "soi",
+                "המרכז למיפוי ישראל (SOI)",
+                publicEvidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael) || publicFacts.Any(f => f.Type == FactType.ParcelGeometry)
+                    ? ReportCoverageState.Collected
+                    : ReportCoverageState.NotCollected,
+                publicEvidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael) ? "Validated" : null),
+            PlanningItem(runs),
+            CollectionItem("moch", CustomerReportCopy.MochSourceLabel, CollectionKind.UrbanRenewal, runs),
+            CollectionItem("permits", "היתרי בנייה עירוניים", CollectionKind.Permits, runs),
+            new ReportCoverageItem(
+                "transactions",
+                "היסטוריית עסקאות",
+                ReportCoverageState.NotCollected,
+                ReportCoverageCopy.Wording(ReportCoverageState.NotCollected)),
+            new ReportCoverageItem(
+                "tabu",
+                "נסח רישום מקרקעין",
+                ReportCoverageState.NotCollected,
+                "נסח רישום אינו חלק מדוח הגילוי.")
+        ];
+    }
+
     private static ReportCoverageItem PlanningItem(IReadOnlyList<CollectionRun> runs)
     {
         var state = CollectionRun.StateFor(runs, CollectionKind.Planning);

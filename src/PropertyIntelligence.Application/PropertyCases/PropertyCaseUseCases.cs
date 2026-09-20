@@ -11,7 +11,7 @@ public sealed record CreatePropertyCaseCommand(
     string City,
     string Street,
     string HouseNumber,
-    string SellerName,
+    string? SellerName,
     Guid? OrganizationId);
 
 public sealed record PropertyCaseSummary(
@@ -21,8 +21,8 @@ public sealed record PropertyCaseSummary(
     ParcelRef? Parcel,
     Guid? PropertyId,
     Guid? ResolvedParcelSpatialEntityId,
-    string SellerName,
-    PartyKind SellerKind,
+    string? SellerName,
+    PartyKind? SellerKind,
     int EvidenceCount,
     int FindingCount,
     Guid? LatestReportId);
@@ -63,18 +63,17 @@ public sealed class CreatePropertyCase(
         var address = PropertyAddress.Create(command.City, command.Street, command.HouseNumber);
         var now = clock.UtcNow;
         var caseId = Guid.NewGuid();
-        var seller = new CaseParty
+        CaseParty? seller = null;
+        if (!string.IsNullOrWhiteSpace(command.SellerName))
         {
-            Id = Guid.NewGuid(),
-            PropertyCaseId = caseId,
-            Role = PartyRole.Seller,
-            Kind = PartyKind.Person,
-            DisplayName = command.SellerName.Trim()
-        };
-
-        if (string.IsNullOrWhiteSpace(seller.DisplayName))
-        {
-            throw new ArgumentException("Seller name is required.", nameof(command));
+            seller = new CaseParty
+            {
+                Id = Guid.NewGuid(),
+                PropertyCaseId = caseId,
+                Role = PartyRole.Seller,
+                Kind = PartyKind.Person,
+                DisplayName = command.SellerName.Trim()
+            };
         }
 
         var intake = new PropertyCaseIntake
@@ -101,7 +100,7 @@ public sealed class CreatePropertyCase(
             PropertyCaseId = caseId,
             OrganizationId = ownerOrganizationId
         }, cancellationToken);
-        return new PropertyCaseSummary(caseId, CaseStatus.Open, address, null, null, null, seller.DisplayName, seller.Kind, 0, 0, null);
+        return new PropertyCaseSummary(caseId, CaseStatus.Open, address, null, null, null, seller?.DisplayName, seller?.Kind, 0, 0, null);
     }
 }
 
@@ -144,8 +143,8 @@ public sealed class ListPropertyCases(
             intake.Parcel,
             intake.PropertyId,
             intake.ResolvedParcelSpatialEntityId,
-            intake.Seller.DisplayName,
-            intake.Seller.Kind,
+            intake.Seller?.DisplayName,
+            intake.Seller?.Kind,
             evidenceCount,
             findingCount,
             latestReportId);

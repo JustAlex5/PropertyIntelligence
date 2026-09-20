@@ -55,7 +55,7 @@ public sealed class Finding
 
 public sealed record AnalysisContext(
     Guid PropertyCaseId,
-    CaseParty Seller,
+    CaseParty? Seller,
     IReadOnlyList<Fact> Facts,
     DateTimeOffset EvaluatedAt,
     IReadOnlyList<SpatialEntityRelation>? Relations = null,

@@ -23,6 +23,7 @@ public sealed class GenerateReport
     private readonly ICurrentActorAccessor _actor;
     private readonly IPropertyCaseRepository _repository;
     private readonly ICurrentEligibleSharedKnowledge _eligible;
+    private readonly ISpatialKnowledgeRepository _spatial;
     private readonly ISecurityAudit _audit;
     private readonly IClock _clock;
     private readonly ReportSnapshotBuilder _builder = new();
@@ -32,6 +33,7 @@ public sealed class GenerateReport
         ICurrentActorAccessor actor,
         IPropertyCaseRepository repository,
         ICurrentEligibleSharedKnowledge eligible,
+        ISpatialKnowledgeRepository spatial,
         ISecurityAudit audit,
         IClock clock)
     {
@@ -39,11 +41,18 @@ public sealed class GenerateReport
         _actor = actor;
         _repository = repository;
         _eligible = eligible;
+        _spatial = spatial;
         _audit = audit;
         _clock = clock;
     }
 
-    public async Task<StoredReport> ExecuteAsync(Guid propertyCaseId, CancellationToken cancellationToken)
+    public Task<StoredReport> ExecuteAsync(Guid propertyCaseId, CancellationToken cancellationToken) =>
+        ExecuteAsync(propertyCaseId, ReportType.SpecificUnitDueDiligence, cancellationToken);
+
+    public async Task<StoredReport> ExecuteAsync(
+        Guid propertyCaseId,
+        ReportType reportType,
+        CancellationToken cancellationToken)
     {
         await _access.RequireAsync(propertyCaseId, CaseAction.GenerateReport, cancellationToken);
         var intake = await _repository.GetIntakeAsync(propertyCaseId, cancellationToken)
@@ -54,17 +63,38 @@ public sealed class GenerateReport
             throw new ConflictException("CaseNotAnalyzed", "A report can be generated only after analysis.");
         }
 
+        var now = _clock.UtcNow;
+        var shared = await _eligible.GetAsync(propertyCaseId, now, cancellationToken);
+        var snapshot = reportType == ReportType.Discovery
+            ? await BuildDiscoveryAsync(propertyCaseId, intake, shared, now, cancellationToken)
+            : await BuildSpecificUnitAsync(propertyCaseId, intake, shared, now, cancellationToken);
+        var json = JsonSerializer.Serialize(snapshot, SnapshotOptions);
+        await _repository.AddReportAsync(reportId: snapshot.Id, propertyCaseId, now, snapshot.SchemaVersion, FindingRuleSet.Version, json, cancellationToken);
+        await _audit.WriteAsync(new SecurityAuditEvent
+        {
+            Id = Guid.NewGuid(),
+            At = now,
+            ActorAccountId = _actor.IsSet ? _actor.AccountId : null,
+            Action = SecurityAuditAction.ReportGenerated,
+            PropertyCaseId = propertyCaseId
+        }, cancellationToken);
+        return new StoredReport(snapshot.Id, propertyCaseId, now, json);
+    }
+
+    private async Task<ReportSnapshot> BuildSpecificUnitAsync(
+        Guid propertyCaseId,
+        Domain.Cases.PropertyCaseIntake intake,
+        EligibleSharedKnowledge shared,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
         var privateFacts = await _repository.GetFactsAsync(propertyCaseId, cancellationToken);
         var findings = await _repository.GetFindingsAsync(propertyCaseId, cancellationToken);
         var privateEvidence = await _repository.GetEvidenceAsync(propertyCaseId, cancellationToken);
-        var now = _clock.UtcNow;
-        var shared = await _eligible.GetAsync(propertyCaseId, now, cancellationToken);
-
         var facts = privateFacts.Concat(shared.Facts).ToArray();
         var evidenceById = privateEvidence.Concat(shared.Evidence).GroupBy(e => e.Id).Select(g => g.First()).ToArray();
-        var reportId = Guid.NewGuid();
-        var snapshot = _builder.Build(new ReportBuildInput(
-            reportId,
+        return _builder.Build(new ReportBuildInput(
+            Guid.NewGuid(),
             propertyCaseId,
             now,
             intake.Address,
@@ -79,17 +109,54 @@ public sealed class GenerateReport
             shared.CollectionRuns,
             shared.ObservedEvents,
             ReadTabuSectionCoverage(evidenceById)));
-        var json = JsonSerializer.Serialize(snapshot, SnapshotOptions);
-        await _repository.AddReportAsync(reportId, propertyCaseId, now, snapshot.SchemaVersion, FindingRuleSet.Version, json, cancellationToken);
-        await _audit.WriteAsync(new SecurityAuditEvent
+    }
+
+    private async Task<ReportSnapshot> BuildDiscoveryAsync(
+        Guid propertyCaseId,
+        Domain.Cases.PropertyCaseIntake intake,
+        EligibleSharedKnowledge shared,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (intake.ResolvedParcelSpatialEntityId is null)
         {
-            Id = Guid.NewGuid(),
-            At = now,
-            ActorAccountId = _actor.IsSet ? _actor.AccountId : null,
-            Action = SecurityAuditAction.ReportGenerated,
-            PropertyCaseId = propertyCaseId
-        }, cancellationToken);
-        return new StoredReport(reportId, propertyCaseId, now, json);
+            throw new ConflictException("ParcelIdentityRequired", "Discovery requires a cadastral-validated parcel.");
+        }
+
+        var cadastral = await _spatial.GetReachableSharedKnowledgeAsync(null, intake.ResolvedParcelSpatialEntityId, cancellationToken);
+        var facts = DiscoveryKnowledge.PublicFacts(shared.Facts, cadastral.Facts);
+        var evidence = DiscoveryKnowledge.PublicEvidence(shared.Evidence, cadastral.Evidence);
+        var parcel = await _spatial.GetEntityAsync(intake.ResolvedParcelSpatialEntityId.Value, cancellationToken);
+        var context = new AnalysisContext(
+            propertyCaseId,
+            null,
+            facts,
+            now,
+            shared.Relations,
+            shared.Entities,
+            [],
+            shared.CollectionRuns,
+            shared.ObservedEvents);
+        var findings = FindingRuleSet.EvaluateDiscovery(context);
+        return _builder.Build(new ReportBuildInput(
+            Guid.NewGuid(),
+            propertyCaseId,
+            now,
+            intake.Address,
+            Seller: null,
+            facts,
+            findings,
+            evidence,
+            shared.Relations,
+            shared.Entities,
+            CaseClaims: [],
+            ClaimAssessments: [],
+            shared.CollectionRuns,
+            shared.ObservedEvents)
+        {
+            ReportType = ReportType.Discovery,
+            ResolvedParcel = parcel
+        });
     }
 
     private static IReadOnlyDictionary<string, string>? ReadTabuSectionCoverage(IReadOnlyList<Domain.Evidence.EvidenceRecord> evidence)

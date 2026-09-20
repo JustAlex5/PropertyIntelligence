@@ -36,17 +36,19 @@ public sealed class PropertyCaseRepository(PropertyIntelligenceDbContext db) : I
                 Country = intake.Address.Country,
                 Raw = intake.Address.Raw
             },
-            Parties =
-            [
-                new PartyEntity
-                {
-                    Id = intake.Seller.Id,
-                    PropertyCaseId = intake.Id,
-                    Role = intake.Seller.Role.ToString(),
-                    Kind = intake.Seller.Kind.ToString(),
-                    DisplayName = intake.Seller.DisplayName
-                }
-            ]
+            Parties = intake.Seller is null
+                ? []
+                :
+                [
+                    new PartyEntity
+                    {
+                        Id = intake.Seller.Id,
+                        PropertyCaseId = intake.Id,
+                        Role = intake.Seller.Role.ToString(),
+                        Kind = intake.Seller.Kind.ToString(),
+                        DisplayName = intake.Seller.DisplayName
+                    }
+                ]
         });
         await db.SaveChangesAsync(cancellationToken);
     }
@@ -64,7 +66,7 @@ public sealed class PropertyCaseRepository(PropertyIntelligenceDbContext db) : I
             return null;
         }
 
-        var seller = entity.Parties.Single(p => p.Role == PartyRole.Seller.ToString());
+        var sellerRow = entity.Parties.SingleOrDefault(p => p.Role == PartyRole.Seller.ToString());
         return new PropertyCaseIntake
         {
             Id = entity.Id,
@@ -73,14 +75,16 @@ public sealed class PropertyCaseRepository(PropertyIntelligenceDbContext db) : I
             Parcel = entity.Parcel is null ? null : new ParcelRef(entity.Parcel.Block, entity.Parcel.Parcel, entity.Parcel.SubParcel),
             PropertyId = entity.PropertyId,
             ResolvedParcelSpatialEntityId = entity.ResolvedParcelSpatialEntityId,
-            Seller = new CaseParty
-            {
-                Id = seller.Id,
-                PropertyCaseId = entity.Id,
-                Role = Enum.Parse<PartyRole>(seller.Role),
-                Kind = Enum.Parse<PartyKind>(seller.Kind),
-                DisplayName = seller.DisplayName
-            },
+            Seller = sellerRow is null
+                ? null
+                : new CaseParty
+                {
+                    Id = sellerRow.Id,
+                    PropertyCaseId = entity.Id,
+                    Role = Enum.Parse<PartyRole>(sellerRow.Role),
+                    Kind = Enum.Parse<PartyKind>(sellerRow.Kind),
+                    DisplayName = sellerRow.DisplayName
+                },
             AccessState = Enum.TryParse<CaseAccessState>(entity.AccessState, out var accessState)
                 ? accessState
                 : CaseAccessState.LegacyUnauthenticated,
@@ -114,6 +118,14 @@ public sealed class PropertyCaseRepository(PropertyIntelligenceDbContext db) : I
             entity.Parcel.SubParcel = parcel.SubParcel;
         }
 
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateStatusAsync(Guid id, CaseStatus status, CancellationToken cancellationToken)
+    {
+        var entity = await db.PropertyCases.FirstAsync(x => x.Id == id, cancellationToken);
+        entity.Status = status.ToString();
+        entity.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
     }
 

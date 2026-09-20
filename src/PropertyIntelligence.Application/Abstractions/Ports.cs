@@ -212,6 +212,7 @@ public interface IPropertyCaseRepository
     Task AddAsync(PropertyCaseIntake intake, CancellationToken cancellationToken);
     Task<PropertyCaseIntake?> GetIntakeAsync(Guid id, CancellationToken cancellationToken);
     Task UpdateParcelAndStatusAsync(Guid id, ParcelRef parcel, CaseStatus status, CancellationToken cancellationToken);
+    Task UpdateStatusAsync(Guid id, CaseStatus status, CancellationToken cancellationToken);
     Task<int> CountEvidenceAsync(Guid caseId, CancellationToken cancellationToken);
     Task<int> CountFindingsAsync(Guid caseId, CancellationToken cancellationToken);
     Task<Guid?> LatestReportIdAsync(Guid caseId, CancellationToken cancellationToken);
