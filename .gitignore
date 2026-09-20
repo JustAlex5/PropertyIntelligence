@@ -26,8 +26,10 @@ data/
 # Secrets
 appsettings.*.local.json
 *.pfx
+*.pem
 .env
 .env.*
+credentials.json
 
 # Rider
 .idea/

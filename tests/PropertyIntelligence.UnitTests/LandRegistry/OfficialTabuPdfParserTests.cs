@@ -58,6 +58,7 @@ public sealed class OfficialTabuPdfParserTests
     }
 
     [Fact]
+    [Trait("Category", "LiveExternal")]
     public void Real_official_pdf_parses_golden_cadastral_identity_when_gated()
     {
         if (!string.Equals(Environment.GetEnvironmentVariable("RUN_REAL_TABU"), "1", StringComparison.Ordinal))

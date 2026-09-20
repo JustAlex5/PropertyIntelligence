@@ -30,12 +30,12 @@ Authoritative product rules: [AGENTS.md](../../AGENTS.md) and `docs/architecture
 | `review` | Use Later | 1 | Router to Bugbot vs security; only when the user asks for a review |
 | `explore` / `Task` generalPurpose | Use Now | 1 | Codebase search and bounded implementation help |
 | `cursor-guide` | Not Needed | — | Cursor product questions, not this domain |
-| `ci-investigator` | Use Later | When CI exists | No CI yet |
+| `ci-investigator` | Use Later | When GitHub Actions CI fails | Workflows: `.github/workflows/ci.yml`, optional `live-source-tests.yml` |
 | `split-to-prs` | Use Later | After a large branch | Phase 1 should stay one slice |
 | `share` / `new-repo` / `origin` | Use Later | When hosting/backup is requested | Repo already exists locally |
 | `create-hook` | Use Later | Optional | Guard rails after patterns stabilize |
 | `loop` / `automate` | Use Later | Recurring jobs | No recurring Phase 1 task |
-| `autopilot` | Use Later | PR loops | No PR/CI loop yet |
+| `autopilot` | Use Later | PR loops | CI exists; autopilot still unused |
 | `canvas` | Use Later | Analysis artifacts | Architecture is already markdown |
 | `sdk` | Not Needed | — | Not building on Cursor SDK |
 | `update-cursor-settings` / `statusline` / `shell` / `onboard` / `migrate-to-skills` / `goal` | Not Needed | — | IDE chrome, not Property Intelligence |
@@ -61,7 +61,7 @@ Authoritative product rules: [AGENTS.md](../../AGENTS.md) and `docs/architecture
 | `generalPurpose` | Use Now | 1 | Bounded parallel work |
 | `bugbot` | Use Now | 1 | After implementation, if a review is requested |
 | `security-review` | Use Later | On request / Phase 7 | Uploads, auth, tenancy |
-| `ci-investigator` | Use Later | When CI fails | No CI yet |
+| `ci-investigator` | Use Later | When GitHub Actions CI fails | Workflows: `.github/workflows/ci.yml`, optional `live-source-tests.yml` |
 | `best-of-n-runner` | Not Needed | — | Isolated experiments; Phase 1 is specified |
 | `cursor-guide` | Not Needed | — | Cursor product docs |
 
