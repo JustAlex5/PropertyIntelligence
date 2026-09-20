@@ -38,7 +38,11 @@ Do not add until a later **approved** phase:
 ## Run tests
 
 ```bash
-dotnet test
+bash .github/scripts/ci-hygiene.sh
+dotnet test tests/PropertyIntelligence.UnitTests --filter Category!=LiveExternal
+dotnet test tests/PropertyIntelligence.IntegrationTests --filter Category!=LiveExternal
 ```
 
-Unit tests do not need Docker. Integration tests start PostGIS via Testcontainers (`ghcr.io/baosystems/postgis:16`, arm64-friendly). That uses the Docker daemon; there is no project Dockerfile.
+GitHub Actions (`/.github/workflows/ci.yml`) runs hygiene, restore, Release build, and the same filtered tests on `master` and pull requests. It never sets `RUN_LIVE_*` / `RUN_REAL_TABU` and never runs `[Trait("Category","LiveExternal")]` tests (live government collectors, official Tabu PDF, Clerk). Optional live SOI/XPLAN/TLV checks are `workflow_dispatch` only (`/.github/workflows/live-source-tests.yml`). See [CI/CD](docs/architecture/CI_CD.md).
+
+Unit tests do not need Docker. Integration tests start PostGIS via Testcontainers (`ghcr.io/baosystems/postgis:16`, arm64-friendly). That uses the Docker daemon; there is no production Dockerfile. **DEPLOYMENT TARGET: NOT YET DECIDED.**

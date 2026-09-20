@@ -1,0 +1,86 @@
+name: Live source tests
+
+# Optional environmental verification of public government endpoints.
+# Not a PR gate. A failure here is not an application regression.
+# Never enable Tabu (private PDF), Clerk, or MOCH (LEGAL REVIEW REQUIRED).
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Public live source to verify
+        type: choice
+        required: true
+        default: soi
+        options:
+          - soi
+          - xplan
+          - tlv-permits
+
+concurrency:
+  group: live-source-${{ github.event.inputs.source }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  live:
+    name: Live ${{ github.event.inputs.source }} (environmental, not a PR gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore PropertyIntelligence.slnx
+
+      - name: Build
+        run: dotnet build PropertyIntelligence.slnx --configuration Release --no-restore
+
+      - name: Live SOI
+        if: github.event.inputs.source == 'soi'
+        env:
+          RUN_LIVE_SOI: "1"
+        run: >
+          dotnet test tests/PropertyIntelligence.IntegrationTests/PropertyIntelligence.IntegrationTests.csproj
+          --configuration Release --no-build --verbosity normal
+          --filter "FullyQualifiedName~LiveSoiCadastralParcelValidationTests"
+
+      - name: Live XPLAN
+        if: github.event.inputs.source == 'xplan'
+        env:
+          RUN_LIVE_XPLAN: "1"
+        run: >
+          dotnet test tests/PropertyIntelligence.IntegrationTests/PropertyIntelligence.IntegrationTests.csproj
+          --configuration Release --no-build --verbosity normal
+          --filter "FullyQualifiedName~LiveXplanSmokeTests"
+
+      - name: Live Tel Aviv permits
+        if: github.event.inputs.source == 'tlv-permits'
+        env:
+          RUN_LIVE_TLV_PERMITS: "1"
+        run: >
+          dotnet test tests/PropertyIntelligence.IntegrationTests/PropertyIntelligence.IntegrationTests.csproj
+          --configuration Release --no-build --verbosity normal
+          --filter "FullyQualifiedName~LiveTelAvivPermitSmokeTests"

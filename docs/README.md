@@ -30,6 +30,7 @@ Phase 0 design is complete. Phases 1–5 vertical slices are implemented under `
 | [BEER_SHEVA_REAL_PROPERTY_REPORT_E2E.md](testing/BEER_SHEVA_REAL_PROPERTY_REPORT_E2E.md) | First real-property customer ReportSnapshot / PDF observation (not Phase 6) |
 | [CUSTOMER_REPORT_V1.md](testing/CUSTOMER_REPORT_V1.md) | Customer Report V1 mapping / PDF (schema 1.3; not Phase 6) |
 | [DATA_CLASSIFICATION.md](architecture/DATA_CLASSIFICATION.md) | Sensitivity, custody, reuse — not legal advice |
+| [CI_CD.md](architecture/CI_CD.md) | GitHub CI foundation, test classification, deployment-agnostic CD boundary |
 | [AGENT_SKILLS.md](agent/AGENT_SKILLS.md) | Discovered agent/dev tooling vs runtime architecture |
 | [FUTURE_SKILLS.md](agent/FUTURE_SKILLS.md) | Phase-to-skill map (planning only) |
 
