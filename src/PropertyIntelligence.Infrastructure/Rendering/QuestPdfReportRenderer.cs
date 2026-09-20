@@ -443,40 +443,22 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
 
     private static void CustomerAddress(IContainer container, ReportPdfDocument model, float size, string? color = null)
     {
-        var street = model.Cover.AddressStreet ?? "";
-        var number = model.Cover.AddressHouseNumber ?? "";
-        var city = model.Cover.AddressCity ?? "";
-        if (street.Length == 0 && number.Length == 0 && city.Length == 0)
+        var line = model.Cover.PropertyAddressLine;
+        if (string.IsNullOrWhiteSpace(line))
         {
-            if (string.IsNullOrWhiteSpace(model.Cover.PropertyAddressLine))
-            {
-                container.Text("");
-                return;
-            }
+            line = HebrewCustomerText.FormatAddress(
+                model.Cover.AddressStreet,
+                model.Cover.AddressHouseNumber,
+                model.Cover.AddressCity);
+        }
 
-            ApplyColor(container.Text(model.Cover.PropertyAddressLine!).FontSize(size), color);
+        if (string.IsNullOrWhiteSpace(line))
+        {
+            container.Text("");
             return;
         }
 
-        container.Row(row =>
-        {
-            if (street.Length > 0)
-            {
-                row.AutoItem().Element(c => ApplyColor(c.Text(street).FontSize(size), color));
-            }
-
-            if (number.Length > 0)
-            {
-                var numberText = city.Length > 0 ? $"{number}," : number;
-                row.AutoItem().PaddingHorizontal(3).ContentFromLeftToRight()
-                    .Element(c => ApplyColor(c.Text(numberText).FontSize(size).FontFamily(FamilyLatin, FamilyHebrew), color));
-            }
-
-            if (city.Length > 0)
-            {
-                row.AutoItem().Element(c => ApplyColor(c.Text(city).FontSize(size), color));
-            }
-        });
+        ApplyColor(container.Text(line).FontSize(size).FontFamily(FamilyHebrew, FamilyLatin), color);
     }
 
     private static void CustomerDate(IContainer container, ReportPdfDocument model)

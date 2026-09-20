@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using PropertyIntelligence.Domain.Claims;
 using PropertyIntelligence.Domain.Evidence;
@@ -319,8 +320,8 @@ public sealed class ReportSnapshotBuilder
                 landRegistryReviewed = false,
                 planningCollected = includePlanning,
                 reviewRequiredCount = customerReview.Length,
-                bullets = DiscoverySummaryBullets(identityVerified, includePlanning, customerReview.Length, coverage),
-                noClearanceWording = CustomerReportCopy.NoClearance
+                bullets = DiscoverySummaryBullets(identityVerified, includePlanning, coverage),
+                noClearanceWording = customerReview.Length == 0 ? CustomerReportCopy.NoClearance : null
             },
             new
             {
@@ -345,7 +346,7 @@ public sealed class ReportSnapshotBuilder
             sections.Add(BuildPlanningSection(publicInput));
         }
 
-        sections.Add(new { id = "coverage", title = CustomerReportCopy.CoverageHeading, items = coverage.Select(CoverageJson).ToArray() });
+        sections.Add(new { id = "coverage", title = CustomerReportCopy.CoverageCheckedHeading, items = coverage.Select(CoverageJson).ToArray() });
         sections.Add(new
         {
             id = "itemsRequiringReview",
@@ -353,15 +354,19 @@ public sealed class ReportSnapshotBuilder
             items = reviewItems,
             customerItems = customerReview,
             emptyWording = customerReview.Length == 0
-                ? CustomerReportCopy.FindingsSummary(0, coverage.Any(c => CustomerReportCopy.IsIncompleteCoverageState(c.State.ToString())))
+                ? CustomerReportCopy.FindingsSummary(
+                    0,
+                    coverage.Any(c =>
+                        c.Qualifier != CustomerReportCopy.TabuOutOfScopeQualifier
+                        && CustomerReportCopy.IsIncompleteCoverageState(c.State.ToString())))
                 : null,
-            noClearanceWording = CustomerReportCopy.NoClearance
+            noClearanceWording = customerReview.Length == 0 ? CustomerReportCopy.NoClearance : null
         });
         sections.Add(new
         {
             id = "sourcesAndMethodology",
             title = CustomerReportCopy.SourcesHeading,
-            items = MethodologyItems(evidence)
+            items = MethodologyItems(evidence, discovery: true)
         });
 
         return new ReportSnapshot
@@ -383,21 +388,15 @@ public sealed class ReportSnapshotBuilder
     private static string[] DiscoverySummaryBullets(
         bool identityVerified,
         bool planningCollected,
-        int reviewCount,
         IReadOnlyList<ReportCoverageItem> coverage)
     {
         var bullets = new List<string>
         {
             identityVerified ? "אומתה זהות חלקה קדסטרלית מול מקור רשמי." : "טרם אומתה זהות חלקה קדסטרלית.",
             planningCollected ? "נאסף מידע תכנוני ציבורי." : "מידע תכנוני טרם נאסף.",
-            "נסח רישום אינו חלק מדוח זה."
+            CustomerReportCopy.DiscoveryDueDiligenceBoundary
         };
-        if (reviewCount > 0)
-        {
-            bullets.Add($"יש {reviewCount} נושאים לבדיקה מקצועית נוספת.");
-        }
-
-        if (coverage.Any(c => c.State == ReportCoverageState.NotCollected))
+        if (coverage.Any(c => c.Id != "tabu" && c.State == ReportCoverageState.NotCollected))
         {
             bullets.Add("חלק מהמקורות הציבוריים טרם נבדקו. מקור שלא נבדק אינו קובע היעדר פריט.");
         }
@@ -505,14 +504,16 @@ public sealed class ReportSnapshotBuilder
             .OrderBy(g => g.id switch { "local" => 0, "national" => 1, "renewal-named" => 2, _ => 3 })
             .ToArray();
 
+        var visibleCount = plans.Count(p => PlanningCustomerPresentation.IncludeInCustomerReport(p.groupId));
+        var discovery = input.ReportType == ReportType.Discovery;
         return new
         {
             id = "planning",
             customerSummary = new
             {
                 intersectingPlanCount = plans.Length,
-                wording = CustomerReportCopy.IntersectingPlansSummary(plans.Length),
-                spatialDisclaimer = CustomerReportCopy.SpatialDisclaimer,
+                wording = CustomerReportCopy.IntersectingPlansSummary(discovery ? visibleCount : plans.Length),
+                spatialDisclaimer = discovery ? CustomerReportCopy.SpatialDisclaimerDiscovery : CustomerReportCopy.SpatialDisclaimer,
                 coverageWording = "כיסוי שכבת התכנון המקוונת הוא מתכניות שהוגשו באינטרנט בערך משנת 2011. תכניות ישנות יותר עשויות להתקיים ואינן מופיעות כאן."
             },
             groups,
@@ -775,7 +776,11 @@ public sealed class ReportSnapshotBuilder
 
     private static object ToCustomerReviewItem(Finding finding)
     {
-        var copy = CustomerReportCopy.Finding(finding.Code);
+        var copy = finding.Code == FindingCode.ActivePlanningProcedureFound
+            ? CustomerReportCopy.ActivePlanningCustomer(
+                StringParam(finding.Explanation, "planNumber"),
+                StringParam(finding.Explanation, "stationDesc"))
+            : CustomerReportCopy.Finding(finding.Code);
         return new
         {
             code = finding.Code.ToString(),
@@ -789,6 +794,11 @@ public sealed class ReportSnapshotBuilder
             evidenceIds = finding.EvidenceIds.ToArray()
         };
     }
+
+    private static string StringParam(FindingExplanation explanation, string name) =>
+        explanation.Parameters.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() ?? ""
+            : "";
 
     private static object CoverageJson(ReportCoverageItem item) => new
     {
@@ -862,12 +872,18 @@ public sealed class ReportSnapshotBuilder
         return bullets.ToArray();
     }
 
-    private static object[] MethodologyItems(IReadOnlyList<EvidenceRecord> evidence)
+    private static object[] MethodologyItems(IReadOnlyList<EvidenceRecord> evidence, bool discovery = false)
     {
         var items = new List<object>();
         if (evidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael))
         {
-            items.Add(new { name = "המרכז למיפוי ישראל", role = "אימות זהות החלקה וגיאומטריה קדסטרלית" });
+            items.Add(new
+            {
+                name = "המרכז למיפוי ישראל",
+                role = discovery
+                    ? "אימות זהות החלקה וגבולותיה"
+                    : "אימות זהות החלקה וגיאומטריה קדסטרלית"
+            });
         }
 
         if (evidence.Any(e => e.Source.Kind == SourceKind.LandRegistry))

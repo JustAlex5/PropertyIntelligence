@@ -191,6 +191,7 @@ public sealed class DiscoveryReportV1Tests : IAsyncLifetime
         var identification = report.RootElement.GetProperty("sections").EnumerateArray()
             .First(s => s.GetProperty("id").GetString() == "propertyIdentification");
         Assert.Equal("38103", identification.GetProperty("cadastralParcel").GetProperty("gush").GetString());
+        Assert.Equal("0", identification.GetProperty("cadastralParcel").GetProperty("gushSuffix").GetString());
         Assert.Equal("20", identification.GetProperty("cadastralParcel").GetProperty("parcel").GetString());
         Assert.False(identification.TryGetProperty("parcel", out _));
 
@@ -213,7 +214,16 @@ public sealed class DiscoveryReportV1Tests : IAsyncLifetime
         Assert.Equal("NotCollected", coverage["permits"].GetProperty("state").GetString());
         Assert.Equal("NotCollected", coverage["transactions"].GetProperty("state").GetString());
         Assert.Equal("NotCollected", coverage["tabu"].GetProperty("state").GetString());
+        Assert.Equal("OutOfScope", coverage["tabu"].GetProperty("qualifier").GetString());
         Assert.Contains("טרם נבדק", coverage["moch"].GetProperty("customerWording").GetString());
         Assert.Contains("אינו חלק", coverage["tabu"].GetProperty("customerWording").GetString());
+        Assert.Contains("אומתה מול מקור רשמי", coverage["soi"].GetProperty("customerWording").GetString());
+
+        var review = report.RootElement.GetProperty("sections").EnumerateArray()
+            .First(s => s.GetProperty("id").GetString() == "itemsRequiringReview")
+            .GetProperty("customerItems");
+        Assert.Contains(
+            review.EnumerateArray().Select(item => item.GetProperty("customerLabel").GetString()),
+            label => label is not null && label.Contains("605-0999991", StringComparison.Ordinal));
     }
 }

@@ -61,7 +61,7 @@ internal static class CustomerReportPdfBuilder
             AddressCity: city);
 
         var coverage = byId.GetValueOrDefault("coverage");
-        var incomplete = HasIncompleteCoverage(coverage);
+        var incomplete = HasIncompleteCoverage(coverage, discovery);
         var rendered = new List<ReportPdfRenderedSection>
         {
             BuildSummary(byId.GetValueOrDefault("summary"), byId.GetValueOrDefault("itemsRequiringReview"), incomplete),
@@ -75,7 +75,7 @@ internal static class CustomerReportPdfBuilder
 
         if (byId.TryGetValue("planning", out var planning))
         {
-            rendered.Add(BuildPlanning(planning));
+            rendered.Add(BuildPlanning(planning, discovery));
         }
 
         if (byId.TryGetValue("urbanRenewalAndPermits", out var urban) && UrbanHasMaterialContent(urban))
@@ -83,14 +83,21 @@ internal static class CustomerReportPdfBuilder
             rendered.Add(BuildUrbanNotice(urban));
         }
 
-        var incompleteSection = BuildIncomplete(coverage);
-        if (incompleteSection is not null)
+        if (discovery)
         {
-            rendered.Add(incompleteSection);
+            rendered.Add(BuildDiscoveryCoverage(coverage));
+        }
+        else
+        {
+            var incompleteSection = BuildIncomplete(coverage);
+            if (incompleteSection is not null)
+            {
+                rendered.Add(incompleteSection);
+            }
         }
 
         rendered.Add(BuildReview(byId.GetValueOrDefault("itemsRequiringReview"), incomplete));
-        rendered.Add(BuildSources(byId.GetValueOrDefault("sourcesAndMethodology"), coverage));
+        rendered.Add(BuildSources(byId.GetValueOrDefault("sourcesAndMethodology"), coverage, includeCoverageTable: !discovery));
 
         var customerDisclaimer = root.GetProperty("disclaimer").TryGetProperty("customerText", out var ct)
             ? ct.GetString() ?? CustomerReportCopy.DisclaimerCustomer
@@ -193,19 +200,26 @@ internal static class CustomerReportPdfBuilder
 
     private static ReportPdfRenderedSection BuildParcelIdentity(JsonElement identification)
     {
-        var rows = new List<IReadOnlyList<string>>();
-        rows.Add([CustomerReportCopy.AddressLabel, AddressLine(identification)]);
+        var rows = new List<IReadOnlyList<string>>
+        {
+            new[] { CustomerReportCopy.SubmittedAddressLabel, AddressLine(identification) }
+        };
         var cadastral = CadastralParcel(identification);
         if (cadastral is { } parcel)
         {
-            rows.Add([CustomerReportCopy.GushLabel, parcel.Gush]);
-            rows.Add([CustomerReportCopy.ParcelLabel, parcel.Parcel]);
+            rows.Add([
+                CustomerReportCopy.CheckedCadastralLabel,
+                HebrewCustomerText.FormatCadastralIdentity(parcel.Gush, parcel.GushSuffix, parcel.Parcel)
+            ]);
         }
 
         return new ReportPdfRenderedSection(
             "propertyIdentification",
             CustomerReportCopy.ParcelIdentityHeading,
-            [new ReportPdfBlock("table", null, "", rows)]);
+            [
+                new ReportPdfBlock("table", null, "", rows),
+                new ReportPdfBlock("note", null, CustomerReportCopy.AddressParcelNotAutoVerified)
+            ]);
     }
 
     private static ReportPdfRenderedSection BuildOwnership(JsonElement section)
@@ -279,13 +293,20 @@ internal static class CustomerReportPdfBuilder
         return new ReportPdfRenderedSection("encumbrances", CustomerReportCopy.RegistryHeading, blocks);
     }
 
-    private static ReportPdfRenderedSection BuildPlanning(JsonElement section)
+    private static ReportPdfRenderedSection BuildPlanning(JsonElement section, bool discovery)
     {
         var blocks = new List<ReportPdfBlock>();
+        var visibleGroups = CustomerPlanningGroups(section, discovery);
         if (section.TryGetProperty("customerSummary", out var summary) && summary.ValueKind == JsonValueKind.Object)
         {
-            blocks.Add(new ReportPdfBlock("text", null, Str(summary, "wording")));
-            blocks.Add(new ReportPdfBlock("limitation", null, Str(summary, "spatialDisclaimer")));
+            var wording = discovery
+                ? CustomerReportCopy.IntersectingPlansSummary(visibleGroups.Sum(g => PlanCount(g)))
+                : Str(summary, "wording");
+            blocks.Add(new ReportPdfBlock("text", null, wording));
+            var disclaimer = discovery && !string.IsNullOrWhiteSpace(CustomerReportCopy.SpatialDisclaimerDiscovery)
+                ? FirstNonEmpty(Str(summary, "spatialDisclaimer"), CustomerReportCopy.SpatialDisclaimerDiscovery)
+                : Str(summary, "spatialDisclaimer");
+            blocks.Add(new ReportPdfBlock("limitation", null, disclaimer));
             var coverage = Str(summary, "coverageWording");
             if (!string.IsNullOrWhiteSpace(coverage))
             {
@@ -293,25 +314,31 @@ internal static class CustomerReportPdfBuilder
             }
         }
 
-        if (section.TryGetProperty("groups", out var groups) && groups.ValueKind == JsonValueKind.Array)
+        var ordered = visibleGroups
+            .OrderBy(g => Str(g, "id") switch { "local" => 0, "national" => 1, "renewal-named" => 2, _ => 3 })
+            .ToArray();
+        var primary = ordered.Where(g => Str(g, "id") == "local").ToArray();
+        var secondary = ordered.Where(g => Str(g, "id") != "local").ToArray();
+
+        foreach (var group in primary)
         {
-            var ordered = groups.EnumerateArray()
-                .OrderBy(g => Str(g, "id") switch { "local" => 0, "national" => 1, "renewal-named" => 2, _ => 3 })
-                .ToArray();
-            var primary = ordered.Where(g => Str(g, "id") == "local").ToArray();
-            var secondary = ordered.Where(g => Str(g, "id") != "local").ToArray();
+            blocks.Add(new ReportPdfBlock("text", Str(group, "title"), PlanLines(group)));
+        }
 
-            foreach (var group in primary)
+        if (secondary.Length > 0)
+        {
+            blocks.Add(new ReportPdfBlock("subheading", null, CustomerReportCopy.PlanningDetailHeading));
+            foreach (var group in secondary)
             {
-                blocks.Add(new ReportPdfBlock("text", Str(group, "title"), PlanLines(group)));
-            }
-
-            if (secondary.Length > 0)
-            {
-                blocks.Add(new ReportPdfBlock("subheading", null, CustomerReportCopy.PlanningDetailHeading));
-                foreach (var group in secondary)
+                var groupId = Str(group, "id");
+                blocks.Add(new ReportPdfBlock("compact", Str(group, "title"), PlanLines(group)));
+                if (discovery && groupId == "national")
                 {
-                    blocks.Add(new ReportPdfBlock("compact", Str(group, "title"), PlanLines(group)));
+                    blocks.Add(new ReportPdfBlock("limitation", null, PlanningCustomerPresentation.NationalSpatialNote));
+                }
+                else if (discovery && groupId == "renewal-named")
+                {
+                    blocks.Add(new ReportPdfBlock("limitation", null, PlanningCustomerPresentation.RenewalNamedNote));
                 }
             }
         }
@@ -371,15 +398,18 @@ internal static class CustomerReportPdfBuilder
                 CustomerReportCopy.FindingsSummary(0, incompleteCoverage)));
         }
 
-        if (section.ValueKind == JsonValueKind.Object && section.TryGetProperty("noClearanceWording", out var clearance))
+        if (section.ValueKind == JsonValueKind.Object
+            && section.TryGetProperty("noClearanceWording", out var clearance)
+            && clearance.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(clearance.GetString()))
         {
-            blocks.Add(new ReportPdfBlock("limitation", null, clearance.GetString() ?? CustomerReportCopy.NoClearance));
+            blocks.Add(new ReportPdfBlock("limitation", null, clearance.GetString()!));
         }
 
         return new ReportPdfRenderedSection("itemsRequiringReview", CustomerReportCopy.ReviewHeading, blocks);
     }
 
-    private static ReportPdfRenderedSection BuildSources(JsonElement section, JsonElement coverage)
+    private static ReportPdfRenderedSection BuildSources(JsonElement section, JsonElement coverage, bool includeCoverageTable)
     {
         var blocks = new List<ReportPdfBlock>();
         if (section.ValueKind == JsonValueKind.Object && section.TryGetProperty("items", out var items))
@@ -390,13 +420,43 @@ internal static class CustomerReportPdfBuilder
             }
         }
 
-        var rows = SourceCoverageRows(coverage);
-        if (rows.Count > 1)
+        if (includeCoverageTable)
         {
-            blocks.Add(new ReportPdfBlock("table", CustomerReportCopy.SourceCoverageHeading, "", rows));
+            var rows = SourceCoverageRows(coverage);
+            if (rows.Count > 1)
+            {
+                blocks.Add(new ReportPdfBlock("table", CustomerReportCopy.SourceCoverageHeading, "", rows));
+            }
         }
 
         return new ReportPdfRenderedSection("sourcesAndMethodology", CustomerReportCopy.SourcesHeading, blocks);
+    }
+
+    private static ReportPdfRenderedSection BuildDiscoveryCoverage(JsonElement coverage)
+    {
+        var rows = new List<IReadOnlyList<string>> { new[] { "מקור", "מצב" } };
+        foreach (var item in CoverageItems(coverage))
+        {
+            var id = Str(item, "id");
+            if (id is not ("soi" or "xplan" or "moch" or "permits" or "transactions"))
+            {
+                continue;
+            }
+
+            rows.Add(new[] { HebrewCustomerText.CoverageLabel(id, Str(item, "label")), Str(item, "customerWording") });
+        }
+
+        var blocks = new List<ReportPdfBlock> { new("table", null, "", rows) };
+        var tabu = CoverageItems(coverage).FirstOrDefault(item => Str(item, "id") == "tabu");
+        if (tabu.ValueKind == JsonValueKind.Object)
+        {
+            blocks.Add(new ReportPdfBlock(
+                "note",
+                HebrewCustomerText.CoverageLabel("tabu", Str(tabu, "label")),
+                FirstNonEmpty(Str(tabu, "customerWording"), CustomerReportCopy.TabuOutOfScopeWording)));
+        }
+
+        return new ReportPdfRenderedSection("coverage", CustomerReportCopy.CoverageCheckedHeading, blocks);
     }
 
     private static ReportPdfRenderedSection? BuildIncomplete(JsonElement coverage)
@@ -440,10 +500,7 @@ internal static class CustomerReportPdfBuilder
         var cadastral = CadastralParcel(identification);
         if (cadastral is { } parcel)
         {
-            return string.Join('\n', [
-                $"{CustomerReportCopy.GushLabel} {parcel.Gush}",
-                $"{CustomerReportCopy.ParcelLabel} {parcel.Parcel}"
-            ]);
+            return HebrewCustomerText.FormatCadastralIdentity(parcel.Gush, parcel.GushSuffix, parcel.Parcel);
         }
 
         if (identification.ValueKind != JsonValueKind.Object
@@ -460,7 +517,7 @@ internal static class CustomerReportPdfBuilder
         ]);
     }
 
-    private static (string Gush, string Parcel)? CadastralParcel(JsonElement identification)
+    private static (string Gush, string GushSuffix, string Parcel)? CadastralParcel(JsonElement identification)
     {
         if (identification.ValueKind != JsonValueKind.Object
             || !identification.TryGetProperty("cadastralParcel", out var parcel)
@@ -470,13 +527,14 @@ internal static class CustomerReportPdfBuilder
         }
 
         var gush = Str(parcel, "gush");
+        var suffix = Str(parcel, "gushSuffix");
         var number = Str(parcel, "parcel");
         if (string.IsNullOrWhiteSpace(gush) && string.IsNullOrWhiteSpace(number))
         {
             return null;
         }
 
-        return (gush, number);
+        return (gush, string.IsNullOrWhiteSpace(suffix) ? "0" : suffix, number);
     }
 
     private static string DescriptionText(JsonElement identification) =>
@@ -652,14 +710,33 @@ internal static class CustomerReportPdfBuilder
         {
             foreach (var plan in plans.EnumerateArray())
             {
-                var number = Str(plan, "planNumber");
+                var number = HebrewCustomerText.FormatPlanNumber(Str(plan, "planNumber"));
                 var name = Str(plan, "planName");
-                lines.Add(string.IsNullOrWhiteSpace(number) ? name : $"{number} — {name}".Trim(' ', '—'));
+                var station = PlanningCustomerPresentation.CustomerStation(Str(plan, "stationDesc"));
+                var identity = string.IsNullOrWhiteSpace(number) ? name : $"{number} — {name}".Trim(' ', '—');
+                lines.Add(string.IsNullOrWhiteSpace(station) ? identity : $"{identity} ({station})");
             }
         }
 
         return string.Join("\n", lines);
     }
+
+    private static JsonElement[] CustomerPlanningGroups(JsonElement section, bool discovery)
+    {
+        if (!section.TryGetProperty("groups", out var groups) || groups.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return groups.EnumerateArray()
+            .Where(group => !discovery || PlanningCustomerPresentation.IncludeInCustomerReport(Str(group, "id")))
+            .ToArray();
+    }
+
+    private static int PlanCount(JsonElement group) =>
+        group.TryGetProperty("plans", out var plans) && plans.ValueKind == JsonValueKind.Array
+            ? plans.GetArrayLength()
+            : 0;
 
     private static IReadOnlyList<IReadOnlyList<string>> SourceCoverageRows(JsonElement coverage)
     {
@@ -689,9 +766,11 @@ internal static class CustomerReportPdfBuilder
         root.TryGetProperty("reportType", out var reportType)
         && string.Equals(reportType.GetString(), ReportType.Discovery.ToString(), StringComparison.OrdinalIgnoreCase);
 
-    private static bool HasIncompleteCoverage(JsonElement coverage) =>
+    private static bool HasIncompleteCoverage(JsonElement coverage, bool discovery = false) =>
         CoverageItems(coverage).Any(item =>
             IncludeInIncomplete(Str(item, "id"))
+            && !(discovery && Str(item, "id") == "tabu")
+            && Str(item, "qualifier") != CustomerReportCopy.TabuOutOfScopeQualifier
             && CustomerReportCopy.IsIncompleteCoverageState(Str(item, "state")));
 
     private static bool UrbanHasMaterialContent(JsonElement section)
@@ -721,6 +800,8 @@ internal static class CustomerReportPdfBuilder
     private static bool IsFindingsOrClearanceBullet(string text) =>
         text.Contains("לא סומנו", StringComparison.Ordinal)
         || text.Contains("סומנו", StringComparison.Ordinal)
+        || text.Contains("סומן נושא", StringComparison.Ordinal)
+        || text.Contains("נושאים לבדיקה מקצועית", StringComparison.Ordinal)
         || text.Contains("לא נוצרו ממצאים", StringComparison.Ordinal)
         || text.Contains("הנכס נקי", StringComparison.Ordinal);
 
