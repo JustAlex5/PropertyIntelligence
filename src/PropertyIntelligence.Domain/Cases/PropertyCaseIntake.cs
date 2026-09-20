@@ -11,7 +11,7 @@ public sealed class PropertyCaseIntake
     public ParcelRef? Parcel { get; init; }
     public Guid? PropertyId { get; init; }
     public Guid? ResolvedParcelSpatialEntityId { get; init; }
-    public required CaseParty Seller { get; init; }
+    public CaseParty? Seller { get; init; }
     public CaseAccessState AccessState { get; init; } = CaseAccessState.LegacyUnauthenticated;
     public Guid? OwnerAccountId { get; init; }
     public Guid? OwnerOrganizationId { get; init; }

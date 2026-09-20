@@ -10,6 +10,7 @@ using PropertyIntelligence.Application.PropertyCases;
 using PropertyIntelligence.Application.Reports;
 using PropertyIntelligence.Application.Resolution;
 using PropertyIntelligence.Domain;
+using PropertyIntelligence.Domain.Reports;
 using PropertyIntelligence.Domain.Spatial;
 
 namespace PropertyIntelligence.Api.Controllers;
@@ -47,10 +48,9 @@ public sealed class PropertyCasesController(
     {
         if (string.IsNullOrWhiteSpace(request.Address.City)
             || string.IsNullOrWhiteSpace(request.Address.Street)
-            || string.IsNullOrWhiteSpace(request.Address.HouseNumber)
-            || string.IsNullOrWhiteSpace(request.Seller.Name))
+            || string.IsNullOrWhiteSpace(request.Address.HouseNumber))
         {
-            throw new ArgumentException("City, street, house number, and seller name are required.");
+            throw new ArgumentException("City, street, and house number are required.");
         }
 
         var result = await createPropertyCase.ExecuteAsync(
@@ -58,7 +58,7 @@ public sealed class PropertyCasesController(
                 request.Address.City,
                 request.Address.Street,
                 request.Address.HouseNumber,
-                request.Seller.Name,
+                string.IsNullOrWhiteSpace(request.Seller?.Name) ? null : request.Seller.Name,
                 request.OrganizationId),
             cancellationToken);
         return Created($"/api/v1/property-cases/{result.Id}", ToCaseResponse(result));
@@ -218,9 +218,18 @@ public sealed class PropertyCasesController(
         Ok(new { propertyCaseId = id, claims = await getClaims.ExecuteAsync(id, cancellationToken) });
 
     [HttpPost("{id:guid}/analysis")]
-    public async Task<IActionResult> Analyze(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Analyze(Guid id, [FromQuery] string? reportType, CancellationToken cancellationToken)
     {
-        await analyzePropertyCase.ExecuteAsync(id, cancellationToken);
+        var type = ReportTypes.ParseOrDefault(reportType);
+        if (type == ReportType.Discovery)
+        {
+            await analyzePropertyCase.ExecuteDiscoveryAsync(id, cancellationToken);
+        }
+        else
+        {
+            await analyzePropertyCase.ExecuteAsync(id, cancellationToken);
+        }
+
         return Ok(new { propertyCaseId = id, findings = await getFindings.ExecuteAsync(id, cancellationToken) });
     }
 
@@ -229,9 +238,9 @@ public sealed class PropertyCasesController(
         Ok(new { propertyCaseId = id, findings = await getFindings.ExecuteAsync(id, cancellationToken) });
 
     [HttpPost("{id:guid}/reports")]
-    public async Task<IActionResult> CreateReport(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateReport(Guid id, [FromQuery] string? reportType, CancellationToken cancellationToken)
     {
-        var report = await generateReport.ExecuteAsync(id, cancellationToken);
+        var report = await generateReport.ExecuteAsync(id, ReportTypes.ParseOrDefault(reportType), cancellationToken);
         return Created($"/api/v1/property-cases/{id}/reports/{report.Id}", AsJson(report.SnapshotJson));
     }
 
@@ -306,7 +315,9 @@ public sealed class PropertyCasesController(
             houseNumber = result.Address.HouseNumber,
             country = result.Address.Country
         },
-        seller = new { name = result.SellerName, kind = result.SellerKind.ToString() },
+        seller = result.SellerName is null
+            ? null
+            : new { name = result.SellerName, kind = result.SellerKind?.ToString() },
         parcel = result.Parcel is null
             ? null
             : new { block = result.Parcel.Block, parcel = result.Parcel.Parcel, subParcel = result.Parcel.SubParcel },

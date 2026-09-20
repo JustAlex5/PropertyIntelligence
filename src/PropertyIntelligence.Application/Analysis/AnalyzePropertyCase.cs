@@ -1,5 +1,6 @@
 using PropertyIntelligence.Application.Abstractions;
 using PropertyIntelligence.Application.LandRegistry;
+using PropertyIntelligence.Application.Reports;
 using PropertyIntelligence.Domain;
 using PropertyIntelligence.Domain.Assets;
 using PropertyIntelligence.Domain.Claims;
@@ -105,6 +106,43 @@ public sealed class AnalyzePropertyCase
         await _repository.ReplaceFindingsAsync(propertyCaseId, findings, cancellationToken);
         await _repository.ReplaceClaimAssessmentsAsync(propertyCaseId, assessments, cancellationToken);
         await _repository.UpdateParcelAndStatusAsync(propertyCaseId, parcel, CaseStatus.Analyzed, cancellationToken);
+        return findings;
+    }
+
+    public async Task<IReadOnlyList<Finding>> ExecuteDiscoveryAsync(Guid propertyCaseId, CancellationToken cancellationToken)
+    {
+        await _access.RequireAsync(propertyCaseId, CaseAction.Analyze, cancellationToken);
+        var intake = await _repository.GetIntakeAsync(propertyCaseId, cancellationToken)
+            ?? throw new NotFoundException("CaseNotFound", "Property case was not found.");
+        if (intake.ResolvedParcelSpatialEntityId is null)
+        {
+            throw new ConflictException("ParcelIdentityRequired", "Discovery analysis requires a cadastral-validated parcel.");
+        }
+
+        var now = _clock.UtcNow;
+        var shared = await _eligible.GetAsync(propertyCaseId, now, cancellationToken);
+        var cadastral = await _spatial.GetReachableSharedKnowledgeAsync(null, intake.ResolvedParcelSpatialEntityId, cancellationToken);
+        var publicFacts = DiscoveryKnowledge.PublicFacts(shared.Facts, cadastral.Facts);
+        var context = new AnalysisContext(
+            propertyCaseId,
+            intake.Seller,
+            publicFacts,
+            now,
+            shared.Relations,
+            shared.Entities,
+            [],
+            shared.CollectionRuns,
+            shared.ObservedEvents);
+        var findings = FindingRuleSet.EvaluateDiscovery(context).ToList();
+
+        var privateFacts = await _repository.GetFactsAsync(propertyCaseId, cancellationToken);
+        var privateEvidence = await _repository.GetEvidenceAsync(propertyCaseId, cancellationToken);
+        if (!DiscoveryKnowledge.HasPrivateLandRegistry(privateFacts, privateEvidence))
+        {
+            await _repository.ReplaceFindingsAsync(propertyCaseId, findings, cancellationToken);
+        }
+
+        await _repository.UpdateStatusAsync(propertyCaseId, CaseStatus.Analyzed, cancellationToken);
         return findings;
     }
 

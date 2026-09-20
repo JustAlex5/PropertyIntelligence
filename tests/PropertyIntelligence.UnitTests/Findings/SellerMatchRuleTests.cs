@@ -57,6 +57,14 @@ public sealed class SellerMatchRuleTests
     }
 
     [Fact]
+    public void Absent_seller_is_not_evaluable()
+    {
+        var fact = AnalysisFixture.Ownership("ישראל ישראלי");
+        var findings = _rule.Evaluate(new AnalysisContext(Guid.NewGuid(), null, [fact], DateTimeOffset.UtcNow));
+        Assert.Empty(findings);
+    }
+
+    [Fact]
     public void Does_not_emit_legal_validity_codes()
     {
         var findings = _rule.Evaluate(AnalysisFixture.Context("ישראל ישראלי", AnalysisFixture.Ownership("ישראל ישראלי")));

@@ -83,7 +83,7 @@ public static class ReportPdfDocumentBuilder
             ?? "This report identifies matters for professional review. It does not state that a transaction is legally valid or invalid, and it is not a substitute for legal advice.";
 
         var schema = root.TryGetProperty("schemaVersion", out var schemaEl) ? schemaEl.GetString() ?? "" : "";
-        if (schema is "1.3" or "1.4")
+        if (schema is "1.3" or "1.4" or "1.5")
         {
             return CustomerReportPdfBuilder.Build(root, branding, systemCover, logoBytes, logoContentType, locale, disclaimerCode, disclaimerText);
         }

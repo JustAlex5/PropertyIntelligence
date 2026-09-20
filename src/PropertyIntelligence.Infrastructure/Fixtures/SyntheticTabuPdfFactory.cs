@@ -105,6 +105,13 @@ public sealed record SyntheticTabuPdfSpec(
         "3/100",
         "Synthetic Owner A");
 
+    public static SyntheticTabuPdfSpec MatchingGoldenParcel(string subParcel = "8") => MatchingFixtureParcel(subParcel) with
+    {
+        Gush = "38103",
+        Parcel = "20",
+        OwnerDisplayName = "Private Owner Secret"
+    };
+
     public static SyntheticTabuPdfSpec GushMismatch() => MatchingFixtureParcel() with { Gush = "38104" };
 
     public static SyntheticTabuPdfSpec ParcelMismatch() => MatchingFixtureParcel() with { Parcel = "999" };

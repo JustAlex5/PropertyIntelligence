@@ -15,6 +15,11 @@ public sealed class FixtureCadastralParcelProvider(FixtureParcelGeometryProvider
     {
         var locator = $"fixture:cadastre:{identity.Gush}/{identity.GushSuffix}/{identity.Parcel}";
         var retrieved = clock.UtcNow;
+        if (identity.Gush == "38103" && identity.GushSuffix == "0" && identity.Parcel == "20")
+        {
+            return RecordedGoldenParcel(identity, locator, retrieved);
+        }
+
         if (identity.Gush != "6962" || identity.GushSuffix != "0" || identity.Parcel != "123")
         {
             return CadastralParcelValidationResult.Failed(
@@ -24,7 +29,7 @@ public sealed class FixtureCadastralParcelProvider(FixtureParcelGeometryProvider
                 locator,
                 true,
                 retrieved,
-                "Fixture cadastre only contains 6962/0/123.");
+                "Fixture cadastre contains 6962/0/123 and recorded 38103/0/20.");
         }
 
         var polygon = await geometry.GetParcelPolygonAsync(identity.Gush, identity.Parcel, cancellationToken);
@@ -87,5 +92,18 @@ public sealed class FixtureCadastralParcelProvider(FixtureParcelGeometryProvider
                 retrieved,
                 "Fixture parcel geometry was invalid.");
         }
+    }
+
+    public const string GoldenRecordedResourceName = "testdata.cadastre.soi-wfs-38103-0-20.json";
+
+    private static CadastralParcelValidationResult RecordedGoldenParcel(
+        CadastralParcelIdentity identity,
+        string locator,
+        DateTimeOffset retrieved)
+    {
+        using var stream = typeof(FixtureCadastralParcelProvider).Assembly.GetManifestResourceStream(GoldenRecordedResourceName)
+            ?? throw new InvalidOperationException("Recorded SOI parcel 38103/0/20 is missing.");
+        using var reader = new StreamReader(stream);
+        return SoiParcelsItmResponseParser.Parse(reader.ReadToEnd(), identity, locator, retrieved);
     }
 }

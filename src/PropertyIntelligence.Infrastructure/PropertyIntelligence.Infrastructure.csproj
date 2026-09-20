@@ -22,7 +22,9 @@
     <EmbeddedResource Include="Fonts\NotoSansHebrew-Regular.ttf" />
     <EmbeddedResource Include="..\..\testdata\land-registry\mock-tabu-ben-gurion-10.json" LogicalName="testdata.land-registry.mock-tabu-ben-gurion-10.json" />
     <EmbeddedResource Include="..\..\testdata\cadastre\mock-parcel-6962-123.json" LogicalName="testdata.cadastre.mock-parcel-6962-123.json" />
+    <EmbeddedResource Include="..\..\testdata\cadastre\soi-wfs-38103-0-20.json" LogicalName="testdata.cadastre.soi-wfs-38103-0-20.json" />
     <EmbeddedResource Include="..\..\testdata\planning\mock-xplan-intersects-6962-123.json" LogicalName="testdata.planning.mock-xplan-intersects-6962-123.json" />
+    <EmbeddedResource Include="..\..\testdata\planning\mock-xplan-intersects-38103-20.json" LogicalName="testdata.planning.mock-xplan-intersects-38103-20.json" />
     <EmbeddedResource Include="..\..\testdata\urban-renewal\mock-moch-complexes-6962.json" LogicalName="testdata.urban-renewal.mock-moch-complexes-6962.json" />
     <EmbeddedResource Include="..\..\testdata\permits\mock-tlv-772-intersects-6962-123.json" LogicalName="testdata.permits.mock-tlv-772-intersects-6962-123.json" />
   </ItemGroup>

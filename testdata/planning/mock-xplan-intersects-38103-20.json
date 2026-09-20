@@ -1,0 +1,106 @@
+{
+  "fixtureId": "mock-xplan-intersects-38103-20",
+  "source": {
+    "name": "Planning Administration XPLAN layer 1 recorded fixture",
+    "kind": "PlanningAdministration",
+    "channel": "OfficialApi",
+    "authorityClass": "Government",
+    "locator": "testdata/planning/mock-xplan-intersects-38103-20.json"
+  },
+  "displayFieldName": "plan_name",
+  "geometryType": "esriGeometryPolygon",
+  "spatialReference": { "wkid": 2039, "latestWkid": 2039 },
+  "fields": [],
+  "features": [
+    {
+      "attributes": {
+        "mp_id": 6050145763,
+        "pl_number": "605-0145763",
+        "pl_name": "תכנית מתאר מקומית באר שבע",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/6050145763"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 27117035,
+        "pl_number": "27/117/03/5",
+        "pl_name": "תכנית מפורטת מקומית",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/27117035"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 6051450758,
+        "pl_number": "605-1450758",
+        "pl_name": "תכנית מקומית נוספת",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/6051450758"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 38001,
+        "pl_number": "תמא/38",
+        "pl_name": "חיזוק מבנים מפני רעידות אדמה",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/38001"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 15003,
+        "pl_number": "תמא/ 15/ ג",
+        "pl_name": "שדה תעופה משלים",
+        "station_desc": "עריכת תכנית תמ\"א",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/15003"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 6051059401,
+        "pl_number": "605-1059401",
+        "pl_name": "תכנית התחדשות מגרשית באר שבע",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/6051059401"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 1010959734,
+        "pl_number": "101-0959734",
+        "pl_name": "בדיקת בלוק העדפות הצגת מפת רקע",
+        "station_desc": "אחר",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/1010959734"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 6050999991,
+        "pl_number": "605-0999991",
+        "pl_name": "תכנית מקומית בהפקדה",
+        "station_desc": "הפקדה להתנגדויות/השגות",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/6050999991"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    },
+    {
+      "attributes": {
+        "mp_id": 6050888882,
+        "pl_number": "605-0888882",
+        "pl_name": "תכנית מקומית מאושרת",
+        "station_desc": "אישור",
+        "pl_url": "https://mavat.iplan.gov.il/SV4/1/6050888882"
+      },
+      "geometry": { "rings": [[[178220, 573980], [178290, 573980], [178290, 574050], [178220, 574050], [178220, 573980]]] }
+    }
+  ]
+}

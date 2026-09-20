@@ -276,6 +276,12 @@ public enum UsageType
     Professional
 }
 
+public enum ReportType
+{
+    SpecificUnitDueDiligence = 0,
+    Discovery = 1
+}
+
 public enum ProfessionalType
 {
     Lawyer,

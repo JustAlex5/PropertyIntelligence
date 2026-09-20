@@ -289,3 +289,7 @@ Snapshots stored as **1.3** are not mutated. The customer PDF layout is used for
 
 Missing easement/remark headings stay `NotParsed`; they are not `ParsedEmpty`.
 
+## Discovery Report V1 (design only)
+
+A second customer report type (address/parcel, no Tabu) is specified in [DISCOVERY_REPORT_V1.md](DISCOVERY_REPORT_V1.md). It reuses this snapshot aggregate. It is **not implemented**. Stored 1.0–1.4 snapshots stay Specific Unit due diligence. **DEPLOYMENT TARGET: NOT YET DECIDED.**
+

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using PropertyIntelligence.Domain.Claims;
 using PropertyIntelligence.Domain.Evidence;
 using PropertyIntelligence.Domain.Facts;
@@ -16,9 +17,15 @@ public sealed class ReportSnapshotBuilder
     public const string SchemaVersion12 = "1.2";
     public const string SchemaVersion13 = "1.3";
     public const string SchemaVersion14 = "1.4";
+    public const string SchemaVersion15 = "1.5";
 
     public ReportSnapshot Build(ReportBuildInput input)
     {
+        if (input.ReportType == ReportType.Discovery)
+        {
+            return BuildDiscovery(input);
+        }
+
         var ownershipFact = input.Facts.FirstOrDefault(f => f.Type == FactType.RegisteredOwnership);
         var ownership = ownershipFact is null ? null : ownershipFact.Payload<RegisteredOwnershipPayload>();
         var parcelFact = input.Facts.FirstOrDefault(f => f.Type == FactType.ParcelIdentity);
@@ -140,9 +147,9 @@ public sealed class ReportSnapshotBuilder
                 shareDistinction = CustomerReportCopy.ShareDistinction,
                 seller = new
                 {
-                    name = SellerIdentity.IsEvaluable(input.Seller.DisplayName) ? input.Seller.DisplayName : null,
-                    provided = SellerIdentity.IsProvided(input.Seller.DisplayName),
-                    evaluable = SellerIdentity.IsEvaluable(input.Seller.DisplayName)
+                    name = SellerIdentity.IsEvaluable(input.Seller?.DisplayName) ? input.Seller!.DisplayName : null,
+                    provided = SellerIdentity.IsProvided(input.Seller?.DisplayName),
+                    evaluable = SellerIdentity.IsEvaluable(input.Seller?.DisplayName)
                 },
                 sellerComparison,
                 findings = ownershipFindingCodes
@@ -277,6 +284,147 @@ public sealed class ReportSnapshotBuilder
                 "This report identifies matters for professional review. It does not state that a transaction is legally valid or invalid, and it is not a substitute for legal advice.",
                 CustomerReportCopy.DisclaimerCustomer),
             Sections = sections
+        };
+    }
+
+    private ReportSnapshot BuildDiscovery(ReportBuildInput input)
+    {
+        var facts = DiscoveryProjection.PublicFacts(input.Facts);
+        var evidence = DiscoveryProjection.PublicEvidence(input.Evidence);
+        var findings = DiscoveryProjection.PublicFindings(input.Findings);
+        var publicInput = input with { Facts = facts, Evidence = evidence, Findings = findings };
+        var coverage = ReportCoverageComposer.ComposeDiscovery(
+            evidence,
+            facts,
+            input.CollectionRuns,
+            input.ResolvedParcel is not null);
+        var customerReview = findings
+            .Where(f => f.Severity == FindingSeverity.ReviewRequired && CustomerReportCopy.IncludeInCustomerReview(f.Code))
+            .Select(ToCustomerReviewItem)
+            .ToArray();
+        var reviewItems = findings
+            .Where(f => f.Severity == FindingSeverity.ReviewRequired)
+            .Select(ToReviewItem)
+            .ToArray();
+        var cadastral = CadastralParcelFromEntity(input.ResolvedParcel);
+        var includePlanning = HasPlanningCollection(publicInput);
+        var identityVerified = cadastral is not null;
+        var sections = new List<object>
+        {
+            new
+            {
+                id = "summary",
+                title = CustomerReportCopy.SummaryHeading,
+                identityVerified,
+                landRegistryReviewed = false,
+                planningCollected = includePlanning,
+                reviewRequiredCount = customerReview.Length,
+                bullets = DiscoverySummaryBullets(identityVerified, includePlanning, customerReview.Length, coverage),
+                noClearanceWording = CustomerReportCopy.NoClearance
+            },
+            new
+            {
+                id = "propertyIdentification",
+                intakeAddress = new
+                {
+                    city = input.Address.City,
+                    street = input.Address.Street,
+                    houseNumber = input.Address.HouseNumber,
+                    country = input.Address.Country
+                },
+                apartmentNumber = (string?)null,
+                apartmentNumberPresented = false,
+                cadastralParcel = cadastral,
+                addressAssociation = "NotValidatedInThisSlice",
+                description = (object?)null,
+                registeredUnit = (object?)null
+            }
+        };
+        if (includePlanning)
+        {
+            sections.Add(BuildPlanningSection(publicInput));
+        }
+
+        sections.Add(new { id = "coverage", title = CustomerReportCopy.CoverageHeading, items = coverage.Select(CoverageJson).ToArray() });
+        sections.Add(new
+        {
+            id = "itemsRequiringReview",
+            title = CustomerReportCopy.ReviewHeading,
+            items = reviewItems,
+            customerItems = customerReview,
+            emptyWording = customerReview.Length == 0
+                ? CustomerReportCopy.FindingsSummary(0, coverage.Any(c => CustomerReportCopy.IsIncompleteCoverageState(c.State.ToString())))
+                : null,
+            noClearanceWording = CustomerReportCopy.NoClearance
+        });
+        sections.Add(new
+        {
+            id = "sourcesAndMethodology",
+            title = CustomerReportCopy.SourcesHeading,
+            items = MethodologyItems(evidence)
+        });
+
+        return new ReportSnapshot
+        {
+            Id = input.ReportId,
+            PropertyCaseId = input.PropertyCaseId,
+            GeneratedAt = input.GeneratedAt,
+            SchemaVersion = SchemaVersion15,
+            RuleSetVersion = FindingRuleSet.Version,
+            ReportType = ReportType.Discovery,
+            Disclaimer = new ReportDisclaimer(
+                "NotALegalOpinion",
+                "This report identifies matters for professional review. It does not state that a transaction is legally valid or invalid, and it is not a substitute for legal advice.",
+                CustomerReportCopy.DisclaimerCustomer),
+            Sections = sections
+        };
+    }
+
+    private static string[] DiscoverySummaryBullets(
+        bool identityVerified,
+        bool planningCollected,
+        int reviewCount,
+        IReadOnlyList<ReportCoverageItem> coverage)
+    {
+        var bullets = new List<string>
+        {
+            identityVerified ? "אומתה זהות חלקה קדסטרלית מול מקור רשמי." : "טרם אומתה זהות חלקה קדסטרלית.",
+            planningCollected ? "נאסף מידע תכנוני ציבורי." : "מידע תכנוני טרם נאסף.",
+            "נסח רישום אינו חלק מדוח זה."
+        };
+        if (reviewCount > 0)
+        {
+            bullets.Add($"יש {reviewCount} נושאים לבדיקה מקצועית נוספת.");
+        }
+
+        if (coverage.Any(c => c.State == ReportCoverageState.NotCollected))
+        {
+            bullets.Add("חלק מהמקורות הציבוריים טרם נבדקו. מקור שלא נבדק אינו קובע היעדר פריט.");
+        }
+
+        return bullets.ToArray();
+    }
+
+    private static object? CadastralParcelFromEntity(SpatialEntity? parcel)
+    {
+        if (parcel is null || parcel.Kind != SpatialEntityKind.Parcel)
+        {
+            return null;
+        }
+
+        var parts = parcel.NaturalKey.Split('/');
+        if (parts.Length != 2)
+        {
+            return new { naturalKey = parcel.NaturalKey };
+        }
+
+        return new
+        {
+            gush = parts[0],
+            gushSuffix = "0",
+            parcel = parts[1],
+            naturalKey = parcel.NaturalKey,
+            origin = FactOrigin.OfficialRecord.ToString()
         };
     }
 
@@ -653,7 +801,7 @@ public sealed class ReportSnapshotBuilder
 
     private static object SellerComparison(ReportBuildInput input, Finding? ownershipFinding)
     {
-        if (!SellerIdentity.IsProvided(input.Seller.DisplayName))
+        if (!SellerIdentity.IsProvided(input.Seller?.DisplayName))
         {
             return new
             {
@@ -663,7 +811,7 @@ public sealed class ReportSnapshotBuilder
             };
         }
 
-        if (!SellerIdentity.IsEvaluable(input.Seller.DisplayName))
+        if (!SellerIdentity.IsEvaluable(input.Seller?.DisplayName))
         {
             return new
             {
@@ -746,7 +894,7 @@ public sealed record ReportBuildInput(
     Guid PropertyCaseId,
     DateTimeOffset GeneratedAt,
     PropertyAddress Address,
-    CaseParty Seller,
+    CaseParty? Seller,
     IReadOnlyList<Fact> Facts,
     IReadOnlyList<Finding> Findings,
     IReadOnlyList<EvidenceRecord> Evidence,
@@ -758,6 +906,8 @@ public sealed record ReportBuildInput(
     IReadOnlyList<ObservedEvent>? Events = null,
     IReadOnlyDictionary<string, string>? LandRegistrySectionCoverage = null)
 {
+    public ReportType ReportType { get; init; } = ReportType.SpecificUnitDueDiligence;
+    public SpatialEntity? ResolvedParcel { get; init; }
     public IReadOnlyList<SpatialEntityRelation> Relevance => Relations ?? [];
     public IReadOnlyList<SpatialEntity> Entities => SpatialEntities ?? [];
     public IReadOnlyList<Claim> Claims => CaseClaims ?? [];
@@ -773,6 +923,8 @@ public sealed class ReportSnapshot
     public required DateTimeOffset GeneratedAt { get; init; }
     public required string SchemaVersion { get; init; }
     public required string RuleSetVersion { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ReportType ReportType { get; init; }
     public required ReportDisclaimer Disclaimer { get; init; }
     public required IReadOnlyList<object> Sections { get; init; }
 }

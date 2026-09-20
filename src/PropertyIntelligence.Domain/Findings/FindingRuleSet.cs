@@ -27,6 +27,26 @@ public static class FindingRuleSet
         new UrbanRenewalPermitCoverageLimitationRule()
     ];
 
+    public static IReadOnlyList<IFindingRule> DiscoveryRules { get; } =
+    [
+        new IntersectingPlanRule(),
+        new ActivePlanningProcedureRule(),
+        new XplanCoverageLimitationRule()
+    ];
+
     public static IReadOnlyList<Finding> Evaluate(AnalysisContext context) =>
         AllRules.SelectMany(rule => rule.Evaluate(context)).ToArray();
+
+    public static IReadOnlyList<Finding> EvaluateDiscovery(AnalysisContext context)
+    {
+        var planningRan = context.Runs.Any(r =>
+            r.Kind == CollectionKind.Planning
+            && r.State is CollectionState.MatchFound or CollectionState.CollectedNoMatch or CollectionState.Failed);
+        if (!planningRan)
+        {
+            return [];
+        }
+
+        return DiscoveryRules.SelectMany(rule => rule.Evaluate(context)).ToArray();
+    }
 }

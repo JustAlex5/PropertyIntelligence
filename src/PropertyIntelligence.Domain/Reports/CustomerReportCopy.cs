@@ -5,8 +5,10 @@ namespace PropertyIntelligence.Domain.Reports;
 public static class CustomerReportCopy
 {
     public const string Title = "דוח בדיקת נכס";
+    public const string DiscoveryTitle = "דוח גילוי נכס";
     public const string SummaryHeading = "תקציר הבדיקה";
     public const string UnitHeading = "הנכס והיחידה הרשומה";
+    public const string ParcelIdentityHeading = "הנכס והחלקה הקדסטרלית";
     public const string OwnershipHeading = "רישום ובעלות";
     public const string CoverageHeading = "מה נבדק ומה לא נבדק";
     public const string SourceCoverageHeading = "כיסוי מקורות";

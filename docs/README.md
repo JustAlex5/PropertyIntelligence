@@ -13,6 +13,7 @@ Phase 0 design is complete. Phases 1–5 vertical slices are implemented under `
 | [DATA_MODEL.md](architecture/DATA_MODEL.md) | PostgreSQL / PostGIS persistence for Phase 1 and later |
 | [API_CONTRACTS.md](architecture/API_CONTRACTS.md) | HTTP contracts (Phase 1 + Phase 2 additive endpoints) |
 | [REPORT_MODEL.md](architecture/REPORT_MODEL.md) | Immutable structured report, independent of PDF |
+| [DISCOVERY_REPORT_V1.md](architecture/DISCOVERY_REPORT_V1.md) | Property/building Discovery Report — **design only** |
 | [PHASE_1_PLAN.md](architecture/PHASE_1_PLAN.md) | Vertical slice, test plan, and exact files to create |
 | [PROPERTY_KNOWLEDGE.md](architecture/PROPERTY_KNOWLEDGE.md) | Shared catalog vs private case data (ADR-006 accepted; ADR-007 spatial levels) |
 | [PROPERTY_KNOWLEDGE_FRESHNESS_REVIEW.md](architecture/PROPERTY_KNOWLEDGE_FRESHNESS_REVIEW.md) | Freshness vs report reuse — **verification only**, not implemented |

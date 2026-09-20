@@ -3,7 +3,7 @@ namespace PropertyIntelligence.Api.Contracts;
 public sealed class CreatePropertyCaseRequest
 {
     public AddressRequest Address { get; set; } = new();
-    public SellerRequest Seller { get; set; } = new();
+    public SellerRequest? Seller { get; set; }
     public Guid? OrganizationId { get; set; }
 }
 

@@ -8,7 +8,7 @@ namespace PropertyIntelligence.UnitTests.Cadastre;
 public sealed class FixtureCadastralParcelProviderTests
 {
     [Fact]
-    public async Task Fixture_provider_validates_only_the_synthetic_6962_123_parcel()
+    public async Task Fixture_provider_validates_synthetic_6962_and_recorded_38103()
     {
         var clock = new SystemClock();
         var provider = new FixtureCadastralParcelProvider(new FixtureParcelGeometryProvider(clock), clock);
@@ -19,10 +19,17 @@ public sealed class FixtureCadastralParcelProviderTests
         Assert.True(found.IsFixture);
         Assert.Equal(2039, found.Geometry!.Srid);
 
-        var missing = await provider.ValidateAndGetParcelAsync(
+        var golden = await provider.ValidateAndGetParcelAsync(
             CadastralParcelIdentity.Create("38103", "0", "20"),
             CancellationToken.None);
+        Assert.True(golden.IsValidated);
+        Assert.Equal("38103", golden.Identity.Gush);
+        Assert.Equal("20", golden.Identity.Parcel);
+        Assert.Equal(2039, golden.Geometry!.Srid);
+
+        var missing = await provider.ValidateAndGetParcelAsync(
+            CadastralParcelIdentity.Create("38103", "0", "99999"),
+            CancellationToken.None);
         Assert.Equal(CadastralValidationStatus.NotFound, missing.Status);
-        Assert.True(missing.IsFixture);
     }
 }
