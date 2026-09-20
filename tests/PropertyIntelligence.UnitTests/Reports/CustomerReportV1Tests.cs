@@ -449,6 +449,10 @@ public sealed class CustomerReportV1Tests
         Assert.Contains("באר שבע", formatted, StringComparison.Ordinal);
         Assert.DoesNotContain(" ,16", formatted, StringComparison.Ordinal);
         Assert.DoesNotContain(",16", formatted, StringComparison.Ordinal);
+        Assert.Equal("תמ\"א 38", HebrewCustomerText.FormatPlanNumber("תמא/38"));
+        Assert.Equal("תמ\"א 15/ג", HebrewCustomerText.FormatPlanNumber("תמא/ 15/ ג"));
+        Assert.Equal("605-0145763", HebrewCustomerText.FormatPlanNumber("605-0145763"));
+        Assert.Contains("38103 / 0 / 20", HebrewCustomerText.FormatCadastralIdentity("38103", "0", "20"), StringComparison.Ordinal);
         Assert.DoesNotContain("UTC", HebrewCustomerText.CoverDateLine(DateTimeOffset.Parse("2026-09-20T09:13:00Z")), StringComparison.Ordinal);
     }
 

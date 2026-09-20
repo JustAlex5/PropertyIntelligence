@@ -11,7 +11,10 @@ public static class CustomerReportCopy
     public const string ParcelIdentityHeading = "הנכס והחלקה הקדסטרלית";
     public const string OwnershipHeading = "רישום ובעלות";
     public const string CoverageHeading = "מה נבדק ומה לא נבדק";
+    public const string CoverageCheckedHeading = "מה נבדק ומה טרם נבדק";
     public const string SourceCoverageHeading = "כיסוי מקורות";
+    public const string SubmittedAddressLabel = "כתובת שנמסרה לבדיקה";
+    public const string CheckedCadastralLabel = "זיהוי קדסטרלי שנבדק";
     public const string PlanningHeading = "תכנון";
     public const string PlanningDetailHeading = "פירוט תכנוני";
     public const string ReviewHeading = "ממצאים הדורשים תשומת לב";
@@ -57,8 +60,23 @@ public static class CustomerReportCopy
     public const string SpatialDisclaimer =
         "חפיפה גיאוגרפית אינה מעידה כשלעצמה שהתכנית חלה סטטוטורית על היחידה, שהיחידה משתתפת בה, שמגיעות זכויות בנייה, או שתתבצע בנייה.";
 
+    public const string SpatialDisclaimerDiscovery =
+        "חפיפה גיאוגרפית אינה מעידה כשלעצמה שהתכנית חלה סטטוטורית על החלקה, שהנכס משתתף בה, שמגיעות זכויות בנייה, או שתתבצע בנייה.";
+
     public const string NoClearance =
         "היעדר ממצאים בדוח זה אינו קובע שהנכס נקי, שהרישום שלם, או שהעסקה תקפה.";
+
+    public const string AddressParcelNotAutoVerified =
+        "החלקה הקדסטרלית נמסרה לבדיקה ואומתה מול מקור קדסטרי רשמי. השיוך בין הכתובת שנמסרה לבין החלקה לא אומת אוטומטית במסגרת דוח זה.";
+
+    public const string DiscoveryDueDiligenceBoundary =
+        "דוח הגילוי מתמקד במידע ציבורי ברמת הנכס והחלקה. בדיקת נסח רישום, בעלות וזכויות רשומות מתבצעת במסגרת בדיקת נאותות ליחידה מסוימת.";
+
+    public const string TabuOutOfScopeWording = "לא נכלל בדוח זה. נסח רישום אינו חלק מדוח הגילוי.";
+
+    public const string SoiParcelValidatedWording = "החלקה הקדסטרלית אומתה מול מקור רשמי";
+
+    public const string TabuOutOfScopeQualifier = "OutOfScope";
 
     public const string DisclaimerCustomer =
         "דוח זה מזהה נושאים לבדיקה מקצועית. הוא אינו חוות דעת משפטית, אינו שמאות, ואינו המלצת רכישה. הוא אינו קובע אם עסקה תקפה או בטלה.";
@@ -75,11 +93,14 @@ public static class CustomerReportCopy
     public static string ReviewCount(int count) => FindingsSummary(count, incompleteCoverage: true);
 
     public static string FindingsSummary(int count, bool incompleteCoverage) =>
-        count > 0
-            ? $"סומנו {count} ממצאים הדורשים תשומת לב."
-            : incompleteCoverage
+        count switch
+        {
+            1 => "סומן נושא אחד הדורש תשומת לב.",
+            > 1 => $"סומנו {count} נושאים הדורשים תשומת לב.",
+            _ => incompleteCoverage
                 ? "לא נוצרו ממצאים נוספים על בסיס המידע שפוענח. חלק מהבדיקות טרם הושלמו ומפורטות בנפרד."
-                : "לא נוצרו ממצאים נוספים על בסיס המידע שפוענח.";
+                : "לא נוצרו ממצאים נוספים על בסיס המידע שפוענח."
+        };
 
     public static bool IsIncompleteCoverageState(string? state) =>
         state is "NotParsed" or "Unsupported" or "NotCollected" or "Failed";
@@ -100,8 +121,8 @@ public static class CustomerReportCopy
                 "בנסח שנבדק מופיעה הערת אזהרה",
                 "נמצאה הערת אזהרה בנסח הרישום שנבדק. יש לבדוק את בסיסה המשפטי מול הנסח ועם ייעוץ מקצועי."),
             FindingCode.ActivePlanningProcedureFound => (
-                "נמצאה תכנית בהליך פעיל שחופפת גיאוגרפית לחלקה",
-                "רשומת תכנון בהליך פעיל חופפת גיאוגרפית לחלקה. חפיפה גיאוגרפית אינה קובעת תחולה סטטוטורית על היחידה."),
+                "נמצאה תכנית בשלב פעיל שמתחמה הגיאוגרפי חופף לחלקה",
+                "רשומת תכנון בשלב פעיל חופפת גיאוגרפית לחלקה. חפיפה גיאוגרפית אינה קובעת תחולה סטטוטורית על החלקה."),
             FindingCode.AddressResolvedToMultipleParcels => (
                 "הכתובת משויכת ליותר מחלקה אחת",
                 "יש לאמת איזו חלקה שייכת ליחידה הנבדקת."),
@@ -159,6 +180,24 @@ public static class CustomerReportCopy
             "diagnostic" => "רשומות אחרות במקור התכנון",
             _ => "תכניות מקומיות / מפורטות"
         };
+
+    public static (string Label, string Explanation) ActivePlanningCustomer(string? planNumber, string? stationDesc)
+    {
+        var number = HebrewCustomerText.FormatPlanNumber(planNumber);
+        var station = PlanningCustomerPresentation.CustomerStation(stationDesc);
+        var identity = string.IsNullOrWhiteSpace(number)
+            ? ""
+            : string.IsNullOrWhiteSpace(station)
+                ? number
+                : $"{number} — {station}";
+        var label = string.IsNullOrWhiteSpace(identity)
+            ? "נמצאה תכנית בשלב פעיל שמתחמה הגיאוגרפי חופף לחלקה"
+            : $"נמצאה תכנית בשלב פעיל שמתחמה הגיאוגרפי חופף לחלקה: {identity}";
+        var explanation = string.IsNullOrWhiteSpace(identity)
+            ? "רשומת תכנון בשלב פעיל חופפת גיאוגרפית לחלקה. חפיפה גיאוגרפית אינה קובעת תחולה סטטוטורית על החלקה."
+            : $"נמצאה תכנית בשלב פעיל שמתחמה הגיאוגרפי חופף לחלקה: {identity}. חפיפה גיאוגרפית אינה קובעת תחולה סטטוטורית על החלקה.";
+        return (label, explanation);
+    }
 
     public static string SellerNotEvaluated =>
         "השוואת מוכר לבעלות הרשומה לא בוצעה, כי לא נמסר שם מוכר ממשי לבדיקה.";

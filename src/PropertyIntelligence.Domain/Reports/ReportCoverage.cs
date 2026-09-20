@@ -105,15 +105,18 @@ public static class ReportCoverageComposer
                 "שיוך כתובת לחלקה",
                 cadastralParcelBound ? ReportCoverageState.Collected : ReportCoverageState.NotCollected,
                 cadastralParcelBound
-                    ? "נמסרה כתובת. זהות החלקה אומתה מול מקור קדסטרי רשמי. שירות כתובות ארצי אינו מחובר, ולכן השיוך בין הכתובת לחלקה אינו מאומת אוטומטית."
+                    ? CustomerReportCopy.AddressParcelNotAutoVerified
                     : ReportCoverageCopy.Wording(ReportCoverageState.NotCollected),
                 cadastralParcelBound ? "NotValidatedInThisSlice" : null),
-            Source(
+            new ReportCoverageItem(
                 "soi",
                 "המרכז למיפוי ישראל (SOI)",
                 publicEvidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael) || publicFacts.Any(f => f.Type == FactType.ParcelGeometry)
                     ? ReportCoverageState.Collected
                     : ReportCoverageState.NotCollected,
+                publicEvidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael)
+                    ? CustomerReportCopy.SoiParcelValidatedWording
+                    : ReportCoverageCopy.Wording(ReportCoverageState.NotCollected),
                 publicEvidence.Any(e => e.Source.Kind == SourceKind.SurveyOfIsrael) ? "Validated" : null),
             PlanningItem(runs),
             CollectionItem("moch", CustomerReportCopy.MochSourceLabel, CollectionKind.UrbanRenewal, runs),
@@ -127,7 +130,8 @@ public static class ReportCoverageComposer
                 "tabu",
                 "נסח רישום מקרקעין",
                 ReportCoverageState.NotCollected,
-                "נסח רישום אינו חלק מדוח הגילוי.")
+                CustomerReportCopy.TabuOutOfScopeWording,
+                CustomerReportCopy.TabuOutOfScopeQualifier)
         ];
     }
 

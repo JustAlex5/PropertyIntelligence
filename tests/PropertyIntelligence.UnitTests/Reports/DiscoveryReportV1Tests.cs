@@ -51,6 +51,7 @@ public sealed class DiscoveryReportV1Tests
         var identification = Section(json, "propertyIdentification");
         var cadastral = identification.GetProperty("cadastralParcel");
         Assert.Equal("38103", cadastral.GetProperty("gush").GetString());
+        Assert.Equal("0", cadastral.GetProperty("gushSuffix").GetString());
         Assert.Equal("20", cadastral.GetProperty("parcel").GetString());
         Assert.False(identification.TryGetProperty("parcel", out _));
         Assert.Equal(JsonValueKind.Null, identification.GetProperty("registeredUnit").ValueKind);
@@ -72,16 +73,21 @@ public sealed class DiscoveryReportV1Tests
             .ToDictionary(x => x.GetProperty("id").GetString()!);
         Assert.Equal("Collected", coverage["soi"].GetProperty("state").GetString());
         Assert.Equal("Validated", coverage["soi"].GetProperty("qualifier").GetString());
+        Assert.Contains("אומתה מול מקור רשמי", coverage["soi"].GetProperty("customerWording").GetString());
+        Assert.DoesNotContain("שיוך", coverage["soi"].GetProperty("customerWording").GetString());
         Assert.Equal("Collected", coverage["xplan"].GetProperty("state").GetString());
         Assert.Equal("MatchFound", coverage["xplan"].GetProperty("qualifier").GetString());
         Assert.Equal("NotCollected", coverage["moch"].GetProperty("state").GetString());
         Assert.Equal("NotCollected", coverage["permits"].GetProperty("state").GetString());
         Assert.Equal("NotCollected", coverage["transactions"].GetProperty("state").GetString());
         Assert.Equal("NotCollected", coverage["tabu"].GetProperty("state").GetString());
+        Assert.Equal(CustomerReportCopy.TabuOutOfScopeQualifier, coverage["tabu"].GetProperty("qualifier").GetString());
         Assert.Contains("טרם נבדק", coverage["moch"].GetProperty("customerWording").GetString());
         Assert.Contains("טרם נבדק", coverage["permits"].GetProperty("customerWording").GetString());
         Assert.Contains("טרם נבדק", coverage["transactions"].GetProperty("customerWording").GetString());
         Assert.Contains("אינו חלק", coverage["tabu"].GetProperty("customerWording").GetString());
+        Assert.Contains("לא נכלל", coverage["tabu"].GetProperty("customerWording").GetString());
+        Assert.DoesNotContain("טרם נבדק", coverage["tabu"].GetProperty("customerWording").GetString());
         Assert.DoesNotContain("אין היתר", coverage["permits"].GetProperty("customerWording").GetString());
         Assert.DoesNotContain("אין עסקאות", coverage["transactions"].GetProperty("customerWording").GetString());
     }
@@ -92,7 +98,7 @@ public sealed class DiscoveryReportV1Tests
         using var json = Json(BuildDiscovery(planCount: 9));
         var planning = Section(json, "planning");
         Assert.Equal(9, planning.GetProperty("customerSummary").GetProperty("intersectingPlanCount").GetInt32());
-        Assert.Contains("9", planning.GetProperty("customerSummary").GetProperty("wording").GetString());
+        Assert.Contains(CustomerReportCopy.IntersectingPlansSummary(8), planning.GetProperty("customerSummary").GetProperty("wording").GetString());
         Assert.True(planning.GetProperty("groups").GetArrayLength() >= 2);
         Assert.True(planning.GetProperty("groups").GetArrayLength() < 9);
         Assert.Contains(
@@ -126,14 +132,38 @@ public sealed class DiscoveryReportV1Tests
         Assert.DoesNotContain(document.Sections, s => s.Id is "ownership" or "encumbrances");
         var text = Flatten(document);
         Assert.Equal(CustomerReportCopy.ParcelIdentityHeading, document.Sections.Single(s => s.Id == "propertyIdentification").Heading);
-        Assert.Contains("38103", text, StringComparison.Ordinal);
-        Assert.Contains("20", text, StringComparison.Ordinal);
+        Assert.Contains("38103 / 0 / 20", text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.SubmittedAddressLabel, text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.CheckedCadastralLabel, text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.AddressParcelNotAutoVerified, text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.DiscoveryDueDiligenceBoundary, text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.SoiParcelValidatedWording, text, StringComparison.Ordinal);
+        Assert.Contains("605-0999991", text, StringComparison.Ordinal);
+        Assert.Contains("הפקדה", text, StringComparison.Ordinal);
+        Assert.Contains(PlanningCustomerPresentation.RenewalNamedNote, text, StringComparison.Ordinal);
+        Assert.Contains(PlanningCustomerPresentation.NationalSpatialNote, text, StringComparison.Ordinal);
+        Assert.Contains("תמ\"א 38", text, StringComparison.Ordinal);
+        Assert.Contains("תמ\"א 15/ג", text, StringComparison.Ordinal);
         Assert.DoesNotContain("תת-חלקה", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Private Owner Secret", text, StringComparison.Ordinal);
         Assert.DoesNotContain(CustomerReportCopy.OwnerLabel, text, StringComparison.Ordinal);
         Assert.DoesNotContain(CustomerReportCopy.MortgageHeading, text, StringComparison.Ordinal);
+        Assert.DoesNotContain(CustomerReportCopy.IncompleteHeading, text, StringComparison.Ordinal);
+        Assert.DoesNotContain("גיאומטריה קדסטרלית", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("שירות כתובות ארצי", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("הצגת מפת רקע", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("על היחידה", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("יש 1 נושאים", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("סומנו 1 ממצאים", text, StringComparison.Ordinal);
+        Assert.Contains(CustomerReportCopy.FindingsSummary(1, true), text, StringComparison.Ordinal);
+        Assert.Equal(1, text.Split(CustomerReportCopy.FindingsSummary(1, true), StringSplitOptions.None).Length - 1);
         Assert.Contains("טרם נבדק", text, StringComparison.Ordinal);
         Assert.DoesNotContain("אין היתר", text, StringComparison.Ordinal);
+        Assert.Contains(document.Sections, s => s.Id == "coverage");
+        Assert.DoesNotContain(document.Sections, s => s.Id == "incompleteCoverage");
+        Assert.DoesNotContain(CustomerReportCopy.NoClearance, FlattenSection(document, "itemsRequiringReview"), StringComparison.Ordinal);
+        Assert.Contains(", באר שבע", document.Cover.PropertyAddressLine, StringComparison.Ordinal);
+        Assert.DoesNotContain("רד\"ק, 16", document.Cover.PropertyAddressLine, StringComparison.Ordinal);
 
         var result = await new QuestPdfReportRenderer().RenderAsync(
             new(json.RootElement.GetRawText(), null, new("Property Intelligence", null), null, null, "he-IL"),
@@ -150,6 +180,42 @@ public sealed class DiscoveryReportV1Tests
         Assert.Equal(ReportType.SpecificUnitDueDiligence, ReportTypes.ParseOrDefault(""));
         Assert.Equal(ReportType.Discovery, ReportTypes.ParseOrDefault("Discovery"));
         Assert.Throws<ArgumentException>(() => ReportTypes.ParseOrDefault("Other"));
+    }
+
+    [Fact]
+    public void Diagnostic_plans_are_classified_from_source_station_and_name()
+    {
+        Assert.True(PlanningCustomerPresentation.IsDiagnostic("בדיקת בלוק העדפות הצגת מפת רקע", "אחר"));
+        Assert.Equal("diagnostic", PlanningCustomerPresentation.GroupId("999-0000001", "הצגת מפת רקע", "אחר"));
+        Assert.False(PlanningCustomerPresentation.IncludeInCustomerReport("diagnostic"));
+        Assert.True(PlanningCustomerPresentation.IncludeInCustomerReport("local"));
+        Assert.True(PlanningCustomerPresentation.IncludeInCustomerReport("national"));
+    }
+
+    [Fact]
+    public void Active_planning_customer_item_identifies_source_backed_plan_and_station()
+    {
+        using var json = Json(BuildDiscovery(planCount: 9));
+        var item = Section(json, "itemsRequiringReview").GetProperty("customerItems")[0];
+        Assert.Equal("ActivePlanningProcedureFound", item.GetProperty("code").GetString());
+        Assert.Contains("605-0999991", item.GetProperty("customerLabel").GetString(), StringComparison.Ordinal);
+        Assert.Contains("הפקדה", item.GetProperty("customerExplanation").GetString(), StringComparison.Ordinal);
+        Assert.Contains("אינה קובעת תחולה סטטוטורית על החלקה", item.GetProperty("customerExplanation").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Discovery_summary_does_not_duplicate_findings_and_keeps_due_diligence_boundary()
+    {
+        using var json = Json(BuildDiscovery(planCount: 9));
+        var bullets = Section(json, "summary").GetProperty("bullets").EnumerateArray()
+            .Select(x => x.GetString() ?? "")
+            .ToArray();
+        Assert.Contains(CustomerReportCopy.DiscoveryDueDiligenceBoundary, bullets);
+        Assert.DoesNotContain(bullets, bullet => bullet.Contains("יש ", StringComparison.Ordinal) && bullet.Contains("נושאים", StringComparison.Ordinal));
+        Assert.DoesNotContain(bullets, bullet => bullet.Contains("סומנו", StringComparison.Ordinal) || bullet.Contains("סומן נושא", StringComparison.Ordinal));
+        Assert.Equal(JsonValueKind.Null, Section(json, "itemsRequiringReview").GetProperty("noClearanceWording").ValueKind);
+        Assert.Contains("החלקה", Section(json, "planning").GetProperty("customerSummary").GetProperty("spatialDisclaimer").GetString());
+        Assert.DoesNotContain("היחידה", Section(json, "planning").GetProperty("customerSummary").GetProperty("spatialDisclaimer").GetString());
     }
 
     private static ReportSnapshot BuildDiscovery(bool includePrivateTabu = false, int planCount = 3)
@@ -436,4 +502,7 @@ public sealed class DiscoveryReportV1Tests
 
     private static string Flatten(ReportPdfDocument document) =>
         string.Join('\n', document.Sections.SelectMany(s => s.Blocks.Select(b => $"{b.Title}\n{b.Text}\n{string.Join(' ', b.Table?.SelectMany(r => r) ?? [])}")));
+
+    private static string FlattenSection(ReportPdfDocument document, string id) =>
+        string.Join('\n', document.Sections.Single(s => s.Id == id).Blocks.Select(b => $"{b.Title}\n{b.Text}\n{string.Join(' ', b.Table?.SelectMany(r => r) ?? [])}"));
 }

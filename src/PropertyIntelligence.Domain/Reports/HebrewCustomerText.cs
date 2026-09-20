@@ -29,6 +29,40 @@ public static class HebrewCustomerText
         return cityText.Length == 0 ? left : $"{left}, {cityText}";
     }
 
+    public static string FormatCadastralIdentity(string? gush, string? gushSuffix, string? parcel)
+    {
+        var block = gush?.Trim() ?? "";
+        var suffix = string.IsNullOrWhiteSpace(gushSuffix) ? "0" : gushSuffix.Trim();
+        var number = parcel?.Trim() ?? "";
+        if (block.Length == 0 && number.Length == 0)
+        {
+            return "";
+        }
+
+        return Ltr($"{block} / {suffix} / {number}");
+    }
+
+    public static string FormatPlanNumber(string? planNumber)
+    {
+        if (string.IsNullOrWhiteSpace(planNumber))
+        {
+            return "";
+        }
+
+        var raw = planNumber.Trim();
+        var normalized = raw.Replace("תמ\"א", "תמא", StringComparison.Ordinal);
+        var index = normalized.IndexOf("תמא", StringComparison.Ordinal);
+        if (index < 0)
+        {
+            return raw;
+        }
+
+        var rest = normalized[(index + "תמא".Length)..]
+            .Replace(" ", "", StringComparison.Ordinal)
+            .Trim('/');
+        return rest.Length == 0 ? "תמ\"א" : $"תמ\"א {rest}";
+    }
+
     public static string FormatReportDate(DateTimeOffset generatedAt)
     {
         var local = TimeZoneInfo.ConvertTime(generatedAt, IsraelTimeZone);
